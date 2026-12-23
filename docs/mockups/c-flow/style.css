@@ -1,0 +1,45 @@
+/* Flow: the pipeline is drawn as four rising steps, on the dashboard and as the board's own headings. */
+body { grid-template-columns: 208px minmax(0, 1fr); }
+.side { padding: 28px 14px; }
+.side .brand { font-size: 21px; padding: 0 12px 28px; }
+.side nav a { padding: 10px 12px; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.lead { grid-column: 1 / -1; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 32px 34px 24px; }
+.figures { display: flex; flex-direction: column; gap: 24px; }
+.plot { display: flex; align-items: flex-end; }
+.col { display: flex; align-items: flex-end; width: 100%; position: relative; border-radius: 8px; overflow: hidden; }
+.col::before { content: ""; position: absolute; inset: 0; background: var(--tint); }
+.col i { position: relative; width: 100%; background: var(--c); }
+[data-part="stagecolumns"] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.step { color: #fff; text-decoration: none !important; border-radius: 10px; }
+.step > * { display: block; }
+.step .plot { display: flex; height: 210px; margin-bottom: 12px; }
+.step .plot .col { display: flex; }
+.step:hover .name { text-decoration: underline; }
+.step b { font-size: 20px; }
+.steps p { color: var(--mist); font-size: 13px; margin-top: 14px; }
+.fun { grid-column: span 7; }
+.fol { grid-column: span 5; }
+.fol [data-part] { max-height: 362px; overflow-y: auto; padding: 0 10px; margin: 0 -10px; scrollbar-width: thin; }
+.won.panel { grid-column: span 7; }
+.won.panel h3 { margin: 10px 0 4px; }
+.act { grid-column: span 5; }
+.act [data-part] { max-height: 440px; overflow-y: auto; padding: 0 10px; margin: 0 -10px; scrollbar-width: thin; }
+
+.totals { gap: 36px; text-align: right; }
+.totals .fig b { font-size: 22px; }
+.totals .fig span { font-size: 13px; color: var(--quiet); }
+.board { background: var(--page); grid-template-rows: 1fr; }
+.column header { background: var(--midnight); color: #fff; padding: 20px 14px 14px 18px; }
+.column:first-child header { border-radius: 18px 0 0 18px; }
+.column:last-child header { border-radius: 0 18px 18px 0; }
+.column .plot { height: 110px; margin-bottom: 10px; }
+.column .plot p { color: var(--mist); font-size: 13px; }
+.column .count { background: rgb(255 255 255 / .14); }
+.sums b { display: block; font-size: 19px; }
+.sums small { color: var(--mist); }
+.cards { padding: 12px 6px 4px; display: grid; gap: 8px; align-content: start; }
+.card { box-shadow: var(--soft); }
+.card .worth { flex-direction: row-reverse; justify-content: space-between; margin-top: 8px; }
+.card .worth b { font-size: 16px; }
+.card .worth span { background: var(--tint); color: var(--deep); font-weight: 600; border-radius: 6px; padding: 1px 7px; }

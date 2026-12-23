@@ -1,1 +1,55 @@
-The project has not yet started.
+# Status
+
+The MVP in `docs/intent.md` is built, following `docs/plan.md` and mockup A, Overview. The spec's eight defaults were accepted as written.
+
+## Run it
+
+Install these first:
+
+- [Node.js](https://nodejs.org) 24 or later
+- [uv](https://docs.astral.sh/uv)
+
+Then, in this folder:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts Accountable. Open the address it prints, http://127.0.0.1:5173. Press Ctrl+C to stop. |
+| `npm run seed` | Puts the sample data back and **discards every change made**. Works while the app is running; refresh the page afterwards. |
+| `npm test` | Runs all the tests on temporary databases. Needs Google Chrome. |
+
+The first start needs the internet to install libraries. After that it works offline. Your data is in `data/accountable.db`.
+
+Sample dates are set from the day the data is created, so run `npm run seed` before a demonstration. After a few weeks, most deals look late.
+
+## Progress
+
+All seven phases of the plan are built.
+
+- **Drag and drop trial (phase 1): yes.** `@dnd-kit` on React 19 with 500 cards worked by mouse and keyboard, within and between columns. The finished board's arrow keys couldn't reach an empty column until the fix listed under "Found in review".
+- **Speed:** with 500 of each record, every screen showed its data in under half a second on the development server, on the Windows PC this was built on.
+
+## Checked in phase 7
+
+On Windows, in Chrome, driven by a script and checked from screenshots:
+
+- A clean copy started with only `npm run dev`. It started again with outside connections blocked by a dead proxy, though not with the network physically off.
+- A second start names the busy port. `npm run seed` works while the app is running.
+- The main screens at 1280, 1440 and 1920 px were compared with mockup A and the brand.
+- A keyboard-only pass covered adding and deleting an organization, logging an activity and marking a follow-up done. A browser test moves cards by keyboard.
+- A later scripted pass, with an emptied database, very long names and quick moves, found two bugs. Both are fixed and have browser tests: long names made some pages scroll sideways, and a deal reopened then quickly won again was still asked for a new close date.
+
+## Found in review
+
+From the review against `docs/REVIEW.md`. All six are fixed, and all but the last have a test that failed before the fix.
+
+- **Important, fixed:** on the pipeline, the arrow keys couldn't move a card into an empty column, and Right could move it down its own column instead. Left and Right now always go to the next column.
+- **Nit, fixed:** when a move was refused because the board changed in another tab, the message didn't say so.
+- **Nit, fixed:** a dashboard left open past midnight showed the new date above the old day's figures.
+- **Nit, fixed:** in the deal form, a typed close date was lost after choosing Won or Lost and going back to an open stage.
+- **Nit, fixed:** if the computer's date went back a day, a deal closed "today" couldn't be edited at all.
+- **Nit, fixed:** `AGENTS.md` ended with invisible NUL bytes, so Git treated it as a binary file.
+
+## Still to do
+
+- **Someone needs to use the app end to end by hand** (success criterion 8), with the browser's console open.
+- `npm run dev`, `npm test` and `npm run seed` haven't been tried on Mac or Linux.

@@ -18,9 +18,15 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
 
+Deleting never removes other organizations, contacts or deals. Deleting an organization leaves its contacts and deals in place with no organization, and deleting a contact leaves its deals in place with no main contact. An activity is deleted only when it has no contact or deal left.
+
 From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
 
+When a deal moves to Won or Lost, its close date is set to today as the actual close date, and it can be edited afterwards. If the deal is reopened, the user sets a new expected close date. When a deal is won, its main contact's status becomes customer. It stays that way if the deal is reopened, and can be changed by hand.
+
 ### Four kinds of record
+
+Only the name is required to add an organization, contact or deal. The links between them are optional, so a deal can be added before its organization or main contact is known.
 
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
 - **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
@@ -37,7 +43,8 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Affected users and systems
 
-- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
+- The MVP is a demonstration: the course student and reviewers use it in the role of one salesperson working on their own computer every day. No real business depends on it yet, so a smooth walkthrough matters most.
+- The rest of the sales team joins later.
 - No other systems are involved yet.
 
 ## Constraints
@@ -46,16 +53,18 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
-- Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- It stays quick with up to about 500 of each kind of record: each screen loads within about a second.
+- If time runs short, all five sections working reliably comes before visual polish. The polish can wait, but it's still needed to meet the success criteria.
+- Not in the MVP: starting with an empty database (sample records can be deleted by hand); sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
 
 1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
-2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
+2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first, and linked organizations, contacts and deals are kept. The reset command brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to.
-4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
+4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. Moving it to Won or Lost sets its close date to today, and winning it makes its main contact a customer. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
 5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
-6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
+6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up. Every screen still loads within about a second with 500 of each kind of record.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 

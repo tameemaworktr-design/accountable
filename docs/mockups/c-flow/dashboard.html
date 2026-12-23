@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard - Accountable</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/mock.js"></script>
+</head>
+<body data-page="Dashboard">
+<aside class="side" data-part="nav"></aside>
+<main>
+<div class="top"><h1>Dashboard</h1><p class="dateline">Tuesday 22 December</p></div>
+<div class="grid">
+  <section class="lead" aria-label="Open pipeline"><div class="figures" data-part="figures"></div>
+    <div class="steps"><div data-part="stagecolumns"></div><p>Solid is expected revenue. Pale is the rest of the value.</p></div></section>
+  <section class="panel fun"><header><div><h2>Sales funnel</h2><p>Value reaching each stage, US dollars</p></div><div data-tools></div></header><div data-part="funnelacross"></div></section>
+  <section class="panel fol"><header><div><h2>Follow-ups</h2></div><div data-tools></div></header><div data-part="followups"></div></section>
+  <section class="panel won"><header><div><h2>Won by month</h2><p>Last 12 months</p></div><div data-tools></div></header><div data-part="wonboth"></div></section>
+  <section class="panel act"><header><div><h2>Recent activity</h2></div><div data-tools></div></header><div data-part="activity"></div></section>
+</div>
+</main>
+</body>
+</html>

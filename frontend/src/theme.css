@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --color-green: #06d6a0;
+  --color-green-hover: #05c391;
+  --color-green-tint: #ddf8f0;
+  --color-green-deep: #04725a;
+  --color-marigold: #ffc145;
+  --color-marigold-tint: #fff3da;
+  --color-marigold-deep: #7d5600;
+  --color-coral: #f78c6b;
+  --color-coral-tint: #fee9e2;
+  --color-coral-deep: #9a3f1d;
+  --color-cerulean: #118ab2;
+  --color-cerulean-tint: #e0f1f6;
+  --color-cerulean-deep: #0d6a89;
+  --color-raspberry-tint: #fde8ed;
+  --color-raspberry-deep: #b8274b;
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-page: #f0f4f5;
+  --color-quiet: #4a6b78;
+  --color-outline: #6f8b96;
+  --color-lost: #e3eaec;
+  --color-hover: #f3f7f8;
+  --color-column: #e6edef;
+
+  --shadow-soft: 0 1px 2px rgb(7 59 76 / 0.04), 0 6px 20px rgb(7 59 76 / 0.05);
+  --shadow-lifted: 0 10px 30px rgb(7 59 76 / 0.22);
+
+  --text-small: 13px;
+  --text-body: 15px;
+  --text-panel: 18px;
+  --text-title: 28px;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* A date box's own parts take the focus, so it needs :focus-within too */
+  input:focus-within,
+  :focus-visible {
+    outline: 2px solid var(--color-midnight);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-mist);
+  }
+  button,
+  select,
+  input[type="checkbox"],
+  label:has(+ *) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+@utility figure {
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+@utility panel {
+  border-radius: 18px;
+  background: white;
+  box-shadow: var(--shadow-soft);
+}
+
+@utility arrive {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.25s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

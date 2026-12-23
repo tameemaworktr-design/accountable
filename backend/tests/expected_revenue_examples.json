@@ -1,0 +1,14 @@
+[
+  { "value": 48000, "probability": 50, "expected": 24000 },
+  { "value": 1005, "probability": 10, "expected": 101 },
+  { "value": 1004, "probability": 10, "expected": 100 },
+  { "value": 1, "probability": 50, "expected": 1 },
+  { "value": 1, "probability": 49, "expected": 0 },
+  { "value": 333, "probability": 33, "expected": 110 },
+  { "value": 0, "probability": 75, "expected": 0 },
+  { "value": null, "probability": 75, "expected": 0 },
+  { "value": 999, "probability": 0, "expected": 0 },
+  { "value": 999, "probability": 100, "expected": 999 },
+  { "value": 999999999, "probability": 99, "expected": 989999999 },
+  { "value": 1000000000, "probability": 100, "expected": 1000000000 }
+]

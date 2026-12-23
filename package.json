@@ -1,0 +1,27 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/setup.mjs --ports && concurrently --kill-others --names backend,frontend \"npm:start:backend\" \"npm:start:frontend\"",
+    "seed": "node scripts/setup.mjs && uv run --no-sync --directory backend python -m app.seed",
+    "test": "node scripts/setup.mjs && concurrently --max-processes 1 --names backend,frontend,e2e \"npm:test:backend\" \"npm:test:frontend\" \"npm:test:e2e\"",
+    "start:backend": "uv run --no-sync --directory backend python -m app.main",
+    "start:frontend": "node scripts/wait-for-backend.mjs && npm run dev --workspace frontend",
+    "test:backend": "uv run --no-sync pytest --numprocesses 4",
+    "test:frontend": "npm test --workspace frontend",
+    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

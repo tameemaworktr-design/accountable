@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard - Accountable</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/mock.js"></script>
+</head>
+<body data-page="Dashboard">
+<aside class="side" data-part="nav"></aside>
+<main>
+<div class="top"><h1>Dashboard</h1></div>
+<div class="grid">
+  <section class="lead" aria-label="Open pipeline"><div class="figures" data-part="figures"></div><div data-part="stagerows"></div></section>
+  <section class="panel fol"><header><div><p class="dateline">Tuesday 22 December</p><h2>Follow-ups</h2></div></header><div data-part="followups"></div></section>
+  <section class="panel rev"><header><div><h2>Revenue won</h2><p>US dollars, last 12 months</p></div><div data-tools></div></header><div data-part="revenue" data-h="200"></div></section>
+  <section class="panel cnt"><header><div><h2>Deals won</h2><p>Last 12 months</p></div><div data-tools></div></header><div data-part="dealswon" data-h="200"></div></section>
+  <section class="panel fun"><header><div><h2>Sales funnel</h2><p>Value reaching each stage, US dollars</p></div><div data-tools></div></header><div data-part="funnelbars"></div></section>
+  <section class="panel act"><header><div><h2>Recent activity</h2></div><div data-tools></div></header><div data-part="activity"></div></section>
+</div>
+</main>
+</body>
+</html>
