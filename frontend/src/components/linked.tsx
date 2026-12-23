@@ -6,7 +6,11 @@ import { Modal } from "./dialogs";
 import { Button } from "./ui";
 
 /** Waits for the records a form offers as choices, so its boxes never start out empty. */
-export function FormLoader({ queries, onClose, children }: {
+export function FormLoader({
+  queries,
+  onClose,
+  children,
+}: {
   queries: UseQueryResult<unknown>[];
   onClose: () => void;
   children: () => ReactNode;
@@ -23,7 +27,11 @@ export function FormLoader({ queries, onClose, children }: {
   );
 }
 
-export const RecordOptions = ({ records }: { records: { id: number; name: string; organization_name?: string | null }[] }) =>
+export const RecordOptions = ({
+  records,
+}: {
+  records: { id: number; name: string; organization_name?: string | null }[];
+}) =>
   [...records]
     .sort((a, b) => compare(a.name, b.name))
     .map(({ id, name, organization_name }) => (

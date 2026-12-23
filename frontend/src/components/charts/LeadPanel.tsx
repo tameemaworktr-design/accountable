@@ -13,7 +13,9 @@ export function LeadPanel({ figures }: { figures: DashboardFigures }) {
       <div className="mb-6 flex flex-wrap items-end gap-x-14 gap-y-4">
         <div className="mr-auto">
           <h2 className="text-mist">Expected revenue, US dollars</h2>
-          <p className="font-mono text-[56px] leading-[1.1] font-semibold tracking-[-0.055em]">{money(open_deals.expected_revenue)}</p>
+          <p className="font-mono text-[56px] leading-[1.1] font-semibold tracking-[-0.055em]">
+            {money(open_deals.expected_revenue)}
+          </p>
         </div>
         <Figure name="Pipeline value" value={money(open_deals.value)} note={count(open_deals.count, "open deal")} />
         <Figure name="Won this month" value={money(thisMonth.value)} note={count(thisMonth.count, "deal")} />
@@ -21,7 +23,8 @@ export function LeadPanel({ figures }: { figures: DashboardFigures }) {
       <div aria-hidden className="flex h-7 gap-[3px]">
         {open_deals.value === 0 && <span className="flex-1 rounded-[5px] bg-white/8" />}
         {stages.map(
-          ({ stage, value }) => value > 0 && <span key={stage} className={`rounded-[5px] ${STAGE_FILL[stage]}`} style={{ flex: value }} />,
+          ({ stage, value }) =>
+            value > 0 && <span key={stage} className={`rounded-[5px] ${STAGE_FILL[stage]}`} style={{ flex: value }} />,
         )}
       </div>
       <ul className="mt-3.5 grid grid-cols-4 gap-5">

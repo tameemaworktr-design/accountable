@@ -48,11 +48,17 @@ const RecordLink = ({ entry }: { entry: Activity }) =>
     </TextLink>
   );
 
-const listRow = "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[10px] px-2.5 py-2 hover:bg-hover";
+const listRow =
+  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[10px] px-2.5 py-2 hover:bg-hover";
 
 function FollowUps({ followUps }: { followUps: FollowUp[] }) {
   const groups = [
-    { name: "Overdue", items: followUps.filter(({ due }) => due === "overdue"), color: "text-raspberry-deep", badge: "bg-raspberry-tint" },
+    {
+      name: "Overdue",
+      items: followUps.filter(({ due }) => due === "overdue"),
+      color: "text-raspberry-deep",
+      badge: "bg-raspberry-tint",
+    },
     { name: "Upcoming", items: followUps.filter(({ due }) => due !== "overdue"), color: "", badge: undefined },
   ].filter(({ items }) => items.length > 0);
   return (
@@ -78,7 +84,10 @@ function FollowUps({ followUps }: { followUps: FollowUp[] }) {
                   {item.due === "today" ? (
                     <DueTodayLabel />
                   ) : (
-                    <time dateTime={item.follow_up_date} className={`figure text-small leading-relaxed ${color || "text-quiet"}`}>
+                    <time
+                      dateTime={item.follow_up_date}
+                      className={`figure text-small leading-relaxed ${color || "text-quiet"}`}
+                    >
                       {showDate(item.follow_up_date)}
                     </time>
                   )}
@@ -105,7 +114,10 @@ const RecentActivity = ({ entries }: { entries: Activity[] }) => (
               <p className="line-clamp-2 break-words">{entry.description}</p>
               <RecordLink entry={entry} />
             </div>
-            <time dateTime={entry.happened_at} className="figure text-small leading-relaxed whitespace-nowrap text-quiet">
+            <time
+              dateTime={entry.happened_at}
+              className="figure text-small leading-relaxed whitespace-nowrap text-quiet"
+            >
               {showMoment(entry.happened_at)}
             </time>
           </li>

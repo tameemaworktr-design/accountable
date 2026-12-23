@@ -56,9 +56,14 @@ function columnUnderPointer(args: Parameters<CollisionDetection>[0]): Stage | un
 
 /** The column under the pointer decides the stage, and the nearest card in it decides the place. */
 const findPlace: CollisionDetection = (args) => {
-  const stage = args.pointerCoordinates ? columnUnderPointer(args) : nearestColumn(args.collisionRect, args.droppableRects);
+  const stage = args.pointerCoordinates
+    ? columnUnderPointer(args)
+    : nearestColumn(args.collisionRect, args.droppableRects);
   if (!stage) return [];
-  const cards = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => columnOf(c) === stage) });
+  const cards = closestCenter({
+    ...args,
+    droppableContainers: args.droppableContainers.filter((c) => columnOf(c) === stage),
+  });
   return cards.length ? cards : [{ id: stage }];
 };
 
@@ -98,7 +103,11 @@ function placeOver(order: Order, id: number, over: number | Stage, below: boolea
   } else if (from === to) {
     return order;
   }
-  return { ...order, [from]: order[from].filter((other) => other !== id), [to]: [...rest.slice(0, at), id, ...rest.slice(at)] };
+  return {
+    ...order,
+    [from]: order[from].filter((other) => other !== id),
+    [to]: [...rest.slice(0, at), id, ...rest.slice(at)],
+  };
 }
 
 function isBelowMiddle({ active, over }: DragOverEvent): boolean {
@@ -106,7 +115,15 @@ function isBelowMiddle({ active, over }: DragOverEvent): boolean {
   return !!card && !!over && card.top + card.height / 2 > over.rect.top + over.rect.height / 2;
 }
 
-export function Board({ deals, onMove, onAdd }: { deals: Deal[]; onMove: (move: Move) => void; onAdd: (stage: Stage) => void }) {
+export function Board({
+  deals,
+  onMove,
+  onAdd,
+}: {
+  deals: Deal[];
+  onMove: (move: Move) => void;
+  onAdd: (stage: Stage) => void;
+}) {
   const today = useToday();
   const byId = useMemo(() => new Map(deals.map((deal) => [deal.id, deal])), [deals]);
   const columns = useMemo(() => columnsOf(deals), [deals]);
@@ -165,7 +182,8 @@ export function Board({ deals, onMove, onAdd }: { deals: Deal[]; onMove: (move: 
       onDragCancel={() => setDragging(null)}
       accessibility={{
         screenReaderInstructions: {
-          draggable: "Press Space to pick up this deal, the arrow keys to move it, Space again to drop it, or Escape to cancel.",
+          draggable:
+            "Press Space to pick up this deal, the arrow keys to move it, Space again to drop it, or Escape to cancel.",
         },
         announcements: {
           onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
@@ -178,7 +196,15 @@ export function Board({ deals, onMove, onAdd }: { deals: Deal[]; onMove: (move: 
     >
       <div className="grid min-h-0 flex-1 grid-cols-[repeat(6,minmax(182px,1fr))] gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]">
         {STAGES.map((stage) => (
-          <Column key={stage} stage={stage} deals={columns[stage]} ids={order[stage]} byId={byId} today={today} onAdd={onAdd} />
+          <Column
+            key={stage}
+            stage={stage}
+            deals={columns[stage]}
+            ids={order[stage]}
+            byId={byId}
+            today={today}
+            onAdd={onAdd}
+          />
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
@@ -192,7 +218,14 @@ export function Board({ deals, onMove, onAdd }: { deals: Deal[]; onMove: (move: 
   );
 }
 
-function Column({ stage, deals, ids, byId, today, onAdd }: {
+function Column({
+  stage,
+  deals,
+  ids,
+  byId,
+  today,
+  onAdd,
+}: {
   stage: Stage;
   /** Counted in the totals. These change when a card is dropped, not while it's being dragged. */
   deals: Deal[];
@@ -212,7 +245,9 @@ function Column({ stage, deals, ids, byId, today, onAdd }: {
           <Count className={style.count}>{totals.count}</Count>
         </h2>
         <p className="figure text-panel font-semibold">{money(totals.value)}</p>
-        <p className="figure text-small">{isOpen(stage) ? `${money(totals.expected_revenue)} expected` : "total value"}</p>
+        <p className="figure text-small">
+          {isOpen(stage) ? `${money(totals.expected_revenue)} expected` : "total value"}
+        </p>
       </header>
       <SortableContext id={stage} items={ids} strategy={verticalListSortingStrategy}>
         <ul className="min-h-10 flex-1 space-y-2 overflow-y-auto [scrollbar-width:thin]">

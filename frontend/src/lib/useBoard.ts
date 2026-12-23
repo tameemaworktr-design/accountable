@@ -50,7 +50,8 @@ export function useBoard(saved: Deal[]) {
     }
     saving.current = false;
     show(null);
-    if (nowOpen.size > 0) setReopened((asking) => [...asking.filter(({ id }) => !nowOpen.has(id)), ...nowOpen.values()]);
+    if (nowOpen.size > 0)
+      setReopened((asking) => [...asking.filter(({ id }) => !nowOpen.has(id)), ...nowOpen.values()]);
     void refresh();
   }
 
@@ -60,5 +61,10 @@ export function useBoard(saved: Deal[]) {
     if (!saving.current) void save();
   }
 
-  return { deals: unsaved ?? saved, move, reopened: reopened[0], dismissReopened: () => setReopened((asking) => asking.slice(1)) };
+  return {
+    deals: unsaved ?? saved,
+    move,
+    reopened: reopened[0],
+    dismissReopened: () => setReopened((asking) => asking.slice(1)),
+  };
 }

@@ -13,7 +13,11 @@ const BUTTONS = {
   danger: "bg-raspberry-deep text-white font-semibold hover:bg-[#9e1f3e]",
 };
 
-export function Button({ look = "plain", className = "", ...rest }: ComponentProps<"button"> & { look?: keyof typeof BUTTONS }) {
+export function Button({
+  look = "plain",
+  className = "",
+  ...rest
+}: ComponentProps<"button"> & { look?: keyof typeof BUTTONS }) {
   return (
     <button
       type="button"
@@ -39,12 +43,16 @@ const linkStyle = "rounded break-words text-cerulean-deep hover:underline";
 export const TextLink = ({ className = "", ...rest }: ComponentProps<typeof Link>) => (
   <Link className={`${linkStyle} ${className}`} {...rest} />
 );
-export const OutsideLink = ({ className = "", ...props }: ComponentProps<"a">) => (
-  <a className={`${linkStyle} ${className}`} target="_blank" rel="noopener noreferrer" {...props} />
+export const OutsideLink = ({ className = "", children, ...rest }: ComponentProps<"a">) => (
+  <a className={`${linkStyle} ${className}`} target="_blank" rel="noopener noreferrer" {...rest}>
+    {children}
+  </a>
 );
 
 const Label = ({ className, children }: { className: string; children: ReactNode }) => (
-  <span className={`inline-block rounded-md px-2 py-px text-small font-semibold whitespace-nowrap ${className}`}>{children}</span>
+  <span className={`inline-block rounded-md px-2 py-px text-small font-semibold whitespace-nowrap ${className}`}>
+    {children}
+  </span>
 );
 
 export const StageLabel = ({ stage }: { stage: Stage }) => <Label className={STAGE_STYLE[stage].label}>{stage}</Label>;
@@ -81,7 +89,13 @@ export const Count = ({ children, className = "bg-[#e9eff0]" }: { children: Reac
 );
 
 /** A white panel with a heading, and room for a button beside it. */
-export function Panel({ title, note, tools, className = "", children }: {
+export function Panel({
+  title,
+  note,
+  tools,
+  className = "",
+  children,
+}: {
   title: ReactNode;
   note?: string;
   tools?: ReactNode;
@@ -127,7 +141,12 @@ export const Empty = ({ children, action }: { children: ReactNode; action?: Reac
 );
 
 /** Shows what a request brought back, or its loading or error state until it does. */
-export function Loaded<T>({ query, what, missing, children }: {
+export function Loaded<T>({
+  query,
+  what,
+  missing,
+  children,
+}: {
   query: UseQueryResult<T>;
   /** Named in the messages, such as "the deals". */
   what: string;

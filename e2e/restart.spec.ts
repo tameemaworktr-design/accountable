@@ -1,6 +1,9 @@
 import { expect, row, test } from "./fixtures";
 
-test("changes survive stopping and starting, and reset brings the sample data back while it runs", async ({ page, app }) => {
+test("changes survive stopping and starting, and reset brings the sample data back while it runs", async ({
+  page,
+  app,
+}) => {
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
   await page.getByLabel("Name").fill("Still here");

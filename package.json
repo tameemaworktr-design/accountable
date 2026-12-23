@@ -14,14 +14,35 @@
     "test": "node scripts/setup.mjs && concurrently --max-processes 1 --names backend,frontend,e2e \"npm:test:backend\" \"npm:test:frontend\" \"npm:test:e2e\"",
     "start:backend": "uv run --no-sync --directory backend python -m app.main",
     "start:frontend": "node scripts/wait-for-backend.mjs && npm run dev --workspace frontend",
-    "test:backend": "uv run --no-sync pytest --numprocesses 4",
+    "test:backend": "uv run --no-sync pytest --numprocesses 4 --cov",
     "test:frontend": "npm test --workspace frontend",
-    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts"
+    "test:e2e": "tsc --project e2e && playwright test --config e2e/playwright.config.ts",
+    "test:quick": "node scripts/setup.mjs && concurrently --max-processes 1 --names backend,frontend \"npm:test:backend\" \"npm:test:frontend\"",
+    "check": "node scripts/setup.mjs && concurrently --max-processes 1 --names format,lint,types,secrets,test \"npm:check:format\" \"npm:check:lint\" \"npm:check:types\" \"npm:check:secrets\" \"npm:test\"",
+    "check:quick": "node scripts/setup.mjs && concurrently --max-processes 1 --names format,lint,types,secrets,test \"npm:check:format\" \"npm:check:lint\" \"npm:check:types\" \"npm:check:secrets\" \"npm:test:quick\"",
+    "check:format": "prettier --check . && uv run --no-sync ruff format --check",
+    "check:lint": "eslint --max-warnings 0 . && uv run --no-sync ruff check",
+    "check:types": "tsc --project frontend && tsc --project e2e && uv run --no-sync ty check --error-on-warning",
+    "check:secrets": "gitleaks dir . --redact --no-banner && gitleaks git . --redact --no-banner",
+    "format": "node scripts/setup.mjs && prettier --write . && uv run --no-sync ruff format"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "concurrently": "^10.1.0",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

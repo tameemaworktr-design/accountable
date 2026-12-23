@@ -26,7 +26,9 @@ function dev(folder: string) {
   return run;
 }
 
-test("npm run dev starts everything and prints the address, and a second start names the busy port", async ({ page }) => {
+test("npm run dev starts everything and prints the address, and a second start names the busy port", async ({
+  page,
+}) => {
   const folder = mkdtempSync(join(tmpdir(), "accountable-command-"));
   const first = dev(folder);
   try {

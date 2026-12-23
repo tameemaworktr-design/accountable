@@ -1,6 +1,7 @@
 """Fills the database with sample data, and puts it back when run as a command."""
 
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Connection, delete, insert
 
@@ -55,7 +56,7 @@ class _Builder:
         contact_id = self.contact_ids.get(contact)
         passed = _stages_passed(added_at, last_open, stage)
         gap = 6 + number * 3 % 8
-        moves = list(zip(passed, passed[1:]))
+        moves = list(pairwise(passed))
         for back, (before, after) in enumerate(reversed(moves)):
             hour, minute = 9 + (number + back * 3) % 8, number * 7 % 60
             self.add_activity(

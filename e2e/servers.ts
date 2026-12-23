@@ -7,6 +7,11 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
 
+export interface Ports {
+  backend: number;
+  frontend: number;
+}
+
 /** One running copy of Accountable, on a temporary database and ports of its own. */
 export class App {
   readonly url: string;
@@ -16,9 +21,9 @@ export class App {
   private backend?: ChildProcess;
   private frontend?: ChildProcess;
 
-  constructor(number: number) {
-    const backendPort = 8100 + number;
-    const frontendPort = 5273 + number;
+  constructor(number: number, firstPorts: Ports) {
+    const backendPort = firstPorts.backend + number;
+    const frontendPort = firstPorts.frontend + number;
     this.url = `http://127.0.0.1:${frontendPort}`;
     this.api = `http://127.0.0.1:${backendPort}/api`;
     this.env = {

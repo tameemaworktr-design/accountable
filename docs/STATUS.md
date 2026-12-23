@@ -18,6 +18,9 @@ Then, in this folder:
 | `npm run dev` | Starts Accountable. Open the address it prints, http://127.0.0.1:5173. Press Ctrl+C to stop. |
 | `npm run seed` | Puts the sample data back and **discards every change made**. Works while the app is running; refresh the page afterwards. |
 | `npm test` | Runs all the tests on temporary databases. Needs Google Chrome. |
+| `npm run check` | Runs every check: formatting, lint, types, secrets and all the tests. Also needs [gitleaks](https://github.com/gitleaks/gitleaks). |
+| `npm run check:quick` | The same without the end-to-end tests. |
+| `npm run format` | Fixes the formatting. |
 
 The first start needs the internet to install libraries. After that it works offline. Your data is in `data/accountable.db`.
 
@@ -29,6 +32,10 @@ All seven phases of the plan are built.
 
 - **Drag and drop trial (phase 1): yes.** `@dnd-kit` on React 19 with 500 cards worked by mouse and keyboard, within and between columns. The finished board's arrow keys couldn't reach an empty column until the fix listed under "Found in review".
 - **Speed:** with 500 of each record, every screen showed its data in under half a second on the development server, on the Windows PC this was built on.
+
+## Checks
+
+`npm run check` was added after the MVP, and everything it found is fixed. Frontend unit tests went from under half of the code to over 90%, and the backend was already at 99%. The tools and rules are in `docs/TECH_STACK.md`.
 
 ## Checked in phase 7
 

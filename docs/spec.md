@@ -335,7 +335,7 @@ All under `/api`, in JSON.
 
 ## Testing
 
-`npm test` runs all three suites, always on temporary databases. The browser tests use ports from 8100 and 5273 upwards, one pair for each test worker, so they can run beside the app.
+`npm test` runs all three suites, always on temporary databases. It fails if unit tests cover less than 80% of the frontend or the backend. The browser tests use ports from 8100 and 5273 upwards, one pair for each test worker, so they can run beside the app.
 
 - **Backend (pytest):** every STG and deletion rule, card order, dashboard formulas against a small hand-worked set, dates around today and month ends, reset, and that a restart doesn't refill an emptied database.
 - **Frontend (Vitest):** search and filter, money and date formats, column totals after a move, timelines, and form behavior.

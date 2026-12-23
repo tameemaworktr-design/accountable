@@ -55,7 +55,9 @@ export function Organizations() {
           />
         )}
       </Loaded>
-      {editing && <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />
+      )}
     </>
   );
 }
@@ -65,7 +67,13 @@ const organizationLink = ({ organization_id, organization_name }: Contact | Deal
 
 const contactColumns: TableColumn<Contact>[] = [
   { id: "job_title", header: "Job title", value: (c) => c.job_title, width: "15%" },
-  { id: "organization", header: "Organization", value: (c) => c.organization_name, cell: organizationLink, width: "16%" },
+  {
+    id: "organization",
+    header: "Organization",
+    value: (c) => c.organization_name,
+    cell: organizationLink,
+    width: "16%",
+  },
   // Sorted in the order a contact moves through them
   {
     id: "status",
@@ -78,7 +86,12 @@ const contactColumns: TableColumn<Contact>[] = [
     id: "email",
     header: "Email",
     value: (c) => c.email,
-    cell: (c) => c.email && <OutsideLink className="text-[14px]" href={`mailto:${c.email}`}>{c.email}</OutsideLink>,
+    cell: (c) =>
+      c.email && (
+        <OutsideLink className="text-[14px]" href={`mailto:${c.email}`}>
+          {c.email}
+        </OutsideLink>
+      ),
     width: "23%",
   },
   { id: "phone", header: "Phone", value: (c) => c.phone, numeric: true, width: "14.5%" },
@@ -97,7 +110,11 @@ export function Contacts() {
   );
 }
 
-export function ContactsTable({ contacts, onAdd, onEdit }: {
+export function ContactsTable({
+  contacts,
+  onAdd,
+  onEdit,
+}: {
   contacts: Contact[];
   onAdd: () => void;
   onEdit: (contact: Contact) => void;
@@ -141,7 +158,13 @@ export function Deals() {
 }
 
 const dealColumns = (today: string): TableColumn<Deal>[] => [
-  { id: "organization", header: "Organization", value: (d) => d.organization_name, cell: organizationLink, width: "16%" },
+  {
+    id: "organization",
+    header: "Organization",
+    value: (d) => d.organization_name,
+    cell: organizationLink,
+    width: "16%",
+  },
   {
     id: "contact",
     header: "Main contact",

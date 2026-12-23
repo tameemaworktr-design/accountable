@@ -21,5 +21,12 @@ export default defineConfig({
     restoreMocks: true,
     // A leftover test.only would quietly skip every other test
     allowOnly: false,
+    coverage: {
+      // Every source file counts, including ones no test loads
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/test/**", "src/**/*.test.{ts,tsx}"],
+      reporter: ["text"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

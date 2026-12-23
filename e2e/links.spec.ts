@@ -39,9 +39,14 @@ test("each record's page leads to the records it's linked to", async ({ page }) 
 
   await page.getByRole("link", { name: "Priya Raman" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Priya Raman");
-  await expect(page.getByRole("region", { name: "Details" }).getByRole("link", { name: "Northwind Trading" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Details" }).getByRole("link", { name: "Northwind Trading" }),
+  ).toBeVisible();
 
-  await page.getByRole("region", { name: /^Deals/ }).getByRole("link", { name: "Regional rollout" }).click();
+  await page
+    .getByRole("region", { name: /^Deals/ })
+    .getByRole("link", { name: "Regional rollout" })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Regional rollout");
   const details = page.getByRole("region", { name: "Details" });
   await expect(details).toContainText("$124,000");
@@ -61,7 +66,9 @@ test("adding from an organization's page starts with it filled in", async ({ pag
   await expect(page.getByLabel("Organization").locator("option:checked")).toHaveText("Northwind Trading");
   await page.getByLabel("Name").fill("Brand new deal");
   await page.getByRole("button", { name: "Save deal" }).click();
-  await expect(page.getByRole("region", { name: /^Deals/ }).getByRole("link", { name: "Brand new deal" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: /^Deals/ }).getByRole("link", { name: "Brand new deal" }),
+  ).toBeVisible();
 });
 
 test("a missing record says so, with a way back", async ({ page, allowConsole }) => {

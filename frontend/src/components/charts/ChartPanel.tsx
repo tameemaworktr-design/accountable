@@ -2,7 +2,13 @@ import { type ReactNode, useState } from "react";
 import { Button, Panel } from "../ui";
 
 /** A chart in a panel, with a button that shows the same figures as a table. */
-export function ChartPanel({ title, note, heads, rows, children }: {
+export function ChartPanel({
+  title,
+  note,
+  heads,
+  rows,
+  children,
+}: {
   title: string;
   note: string;
   heads: string[];
@@ -15,7 +21,12 @@ export function ChartPanel({ title, note, heads, rows, children }: {
       title={title}
       note={note}
       tools={
-        <Button look="quiet" aria-label={`View ${title} as ${asTable ? "chart" : "table"}`} className="-mt-1 -mr-2 px-2! py-1! text-small text-cerulean-deep!" onClick={() => setAsTable(!asTable)}>
+        <Button
+          look="quiet"
+          aria-label={`View ${title} as ${asTable ? "chart" : "table"}`}
+          className="-mt-1 -mr-2 px-2! py-1! text-small text-cerulean-deep!"
+          onClick={() => setAsTable(!asTable)}
+        >
           View as {asTable ? "chart" : "table"}
         </Button>
       }
@@ -28,7 +39,11 @@ export function ChartPanel({ title, note, heads, rows, children }: {
           <thead>
             <tr>
               {heads.map((head, i) => (
-                <th key={head} scope="col" className={`px-2 py-1 text-small font-semibold text-quiet ${i ? "text-right" : "text-left"}`}>
+                <th
+                  key={head}
+                  scope="col"
+                  className={`px-2 py-1 text-small font-semibold text-quiet ${i ? "text-right" : "text-left"}`}
+                >
                   {head}
                 </th>
               ))}

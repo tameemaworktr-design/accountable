@@ -61,7 +61,9 @@ if (Number(process.versions.node.split(".")[0]) < 24) {
   stop(`Accountable needs Node.js 24 or later, and this is ${process.version}. Get it from https://nodejs.org`);
 }
 if (spawnSync("uv", ["--version"]).status !== 0) {
-  stop("Accountable needs uv, which wasn't found. Install it from https://docs.astral.sh/uv, then open a new terminal.");
+  stop(
+    "Accountable needs uv, which wasn't found. Install it from https://docs.astral.sh/uv, then open a new terminal.",
+  );
 }
 
 const offline = "Check the internet connection, which is needed the first time, then try again.";
@@ -69,7 +71,11 @@ installIfChanged("node_modules", ["package.json", "frontend/package.json", "pack
   console.log("Installing the frontend's libraries.");
   const npm = process.env.npm_execpath;
   if (!npm) stop("Start this with npm, such as: npm run dev");
-  run(process.execPath, [npm, "install", "--no-audit", "--no-fund"], `The frontend's libraries didn't install. ${offline}`);
+  run(
+    process.execPath,
+    [npm, "install", "--no-audit", "--no-fund"],
+    `The frontend's libraries didn't install. ${offline}`,
+  );
 });
 installIfChanged(".venv", ["pyproject.toml", "uv.lock", ".python-version"], () => {
   console.log("Installing the backend's libraries.");

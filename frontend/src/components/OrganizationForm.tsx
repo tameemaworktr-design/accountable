@@ -30,9 +30,14 @@ export function OrganizationForm({ organization, onClose }: { organization?: Org
     >
       <TextField wide label="Name" required error={errors.name?.message} {...form.register("name", nameRule)} />
       <TextField label="Industry" error={errors.industry?.message} {...form.register("industry")} />
-      <TextField label="Website" placeholder="www.example.com" error={errors.website?.message} {...form.register("website", {
+      <TextField
+        label="Website"
+        placeholder="www.example.com"
+        error={errors.website?.message}
+        {...form.register("website", {
           validate: (typed) => isWebsite(typed.trim()) || "Enter a web address, such as www.example.com.",
-        })} />
+        })}
+      />
       <TextArea wide label="Notes" error={errors.notes?.message} {...form.register("notes")} />
     </FormDialog>
   );

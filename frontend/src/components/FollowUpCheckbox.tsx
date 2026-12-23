@@ -32,7 +32,14 @@ export function FollowUpCheckbox({ activity }: { activity: Activity }) {
         onChange={(event) => mark(event.target.checked)}
         className="size-5 appearance-none rounded-md border-[1.5px] border-outline bg-white checked:border-green-deep checked:bg-green-deep hover:bg-green-tint checked:hover:bg-green-deep"
       />
-      {checked && <Check size={14} strokeWidth={3} aria-hidden className="pointer-events-none absolute inset-0 m-auto text-white" />}
+      {checked && (
+        <Check
+          size={14}
+          strokeWidth={3}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 m-auto text-white"
+        />
+      )}
     </span>
   );
 }

@@ -51,7 +51,9 @@ def test_deleting_a_deal_keeps_its_name_on_shared_activities(api, linked):
     api.delete("deals", linked["deal"])
     assert api.open("contacts", linked["contact"])["organization_name"] == "Northwind"
     assert api.open("organizations", linked["organization"])["deal_count"] == 0
-    shared = next(e for e in api.get(f"activities?contact_id={linked['contact']['id']}") if e["description"] == "Shared")
+    shared = next(
+        e for e in api.get(f"activities?contact_id={linked['contact']['id']}") if e["description"] == "Shared"
+    )
     assert (shared["deal_id"], shared["deal_name"], shared["deleted_deal_name"]) == (None, None, "Rollout")
 
 

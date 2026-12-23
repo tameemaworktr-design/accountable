@@ -1,3 +1,4 @@
+import type { Deal } from "../frontend/src/api/types";
 import { expect, read, row, test } from "./fixtures";
 
 test("add, search, sort, edit and delete a contact", async ({ page }) => {
@@ -47,5 +48,5 @@ test("deleting a contact keeps their deals", async ({ page, app }) => {
   await page.goto("/deals");
   await expect(row(page, "Head office refit")).toContainText("Kestrel Construction");
   await expect(row(page, "Head office refit")).not.toContainText("Marcus Hale");
-  expect((await read(app, "deals")).length).toBe(60);
+  expect((await read<Deal[]>(app, "deals")).length).toBe(60);
 });

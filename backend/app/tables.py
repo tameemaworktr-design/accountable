@@ -104,6 +104,4 @@ activities = Table(
     Column("created_at", UTCDateTime, nullable=False),
     sqlite_autoincrement=True,
 )
-activities.append_constraint(
-    CheckConstraint(activities.c.type.in_((*LOGGED_TYPES, STAGE_CHANGE)), name="known_type")
-)
+activities.append_constraint(CheckConstraint(activities.c.type.in_((*LOGGED_TYPES, STAGE_CHANGE)), name="known_type"))

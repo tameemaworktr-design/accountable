@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { type TimelineOf, useSave } from "../api/queries";
 import type { Activity, LoggedType } from "../api/types";
@@ -6,19 +6,21 @@ import { fromLocalInput, toLocalInput } from "../lib/dates";
 import { changedOnly, filledIn, FormDialog, SelectField, TextArea, TextField } from "./FormDialog";
 import { ACTIVITY_NAME } from "./ui";
 
+function startingValues(activity?: Activity) {
+  return {
+    type: (activity?.type ?? "note") as LoggedType,
+    happened_at: toLocalInput(activity?.happened_at ?? new Date()),
+    description: activity?.description ?? "",
+    follow_up_date: activity?.follow_up_date ?? "",
+    done: activity?.done ?? false,
+  };
+}
+
 /** Logs an activity on a contact or deal, or edits one. */
 export function ActivityForm({ activity, of, onClose }: { activity?: Activity; of: TimelineOf; onClose: () => void }) {
-  const form = useForm({
-    defaultValues: {
-      type: (activity?.type ?? "note") as LoggedType,
-      happened_at: toLocalInput(activity?.happened_at ?? new Date()),
-      description: activity?.description ?? "",
-      follow_up_date: activity?.follow_up_date ?? "",
-      done: activity?.done ?? false,
-    },
-  });
+  const form = useForm({ defaultValues: startingValues(activity) });
   const { errors, dirtyFields } = form.formState;
-  const followUp = form.watch("follow_up_date");
+  const followUp = useWatch({ control: form.control, name: "follow_up_date" });
   const save = useSave<Activity>();
   return (
     <FormDialog
@@ -51,7 +53,9 @@ export function ActivityForm({ activity, of, onClose }: { activity?: Activity; o
         {...form.register("happened_at", {
           validate: (local) => {
             if (local === "") return "Enter when this happened.";
-            return new Date(local) <= new Date() || "This can't be in the future. Use a follow-up date for what's next.";
+            return (
+              new Date(local) <= new Date() || "This can't be in the future. Use a follow-up date for what's next."
+            );
           },
         })}
       />

@@ -8,7 +8,15 @@ import { DeleteDialog, NOUN } from "./DeleteDialog";
 import { Button, Empty, IconButton, PageTitle, TextLink } from "./ui";
 
 /** The list of organizations, contacts or deals, with search, sorting, adding, editing and deleting. */
-export function RecordTable<K extends Kind>({ kind, title, records, columns, filter, onAdd, onEdit }: {
+export function RecordTable<K extends Kind>({
+  kind,
+  title,
+  records,
+  columns,
+  filter,
+  onAdd,
+  onEdit,
+}: {
   kind: K;
   title: string;
   /** The records to search, after any filter. */

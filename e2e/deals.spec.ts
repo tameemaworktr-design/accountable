@@ -1,3 +1,4 @@
+import type { Contact, Organization } from "../frontend/src/api/types";
 import { day, expect, read, row, shownDate, test } from "./fixtures";
 
 test("add, search, sort, edit and delete a deal", async ({ page }) => {
@@ -15,7 +16,15 @@ test("add, search, sort, edit and delete a deal", async ({ page }) => {
   await expect(page.getByText("Deal saved")).toBeVisible();
   await page.reload();
   const added = row(page, "Aqueduct sensors");
-  for (const text of ["Northwind Trading", "Priya Raman", "Proposal", "$2,000,000", "55%", "Late", shownDate(day(-1))]) {
+  for (const text of [
+    "Northwind Trading",
+    "Priya Raman",
+    "Proposal",
+    "$2,000,000",
+    "55%",
+    "Late",
+    shownDate(day(-1)),
+  ]) {
     await expect(added).toContainText(text);
   }
 
@@ -40,7 +49,9 @@ test("add, search, sort, edit and delete a deal", async ({ page }) => {
   await expect(added).toContainText(shownDate(day()));
 
   await page.getByRole("button", { name: "Delete Aqueduct sensors" }).click();
-  await expect(page.getByRole("alertdialog")).toContainText("1 timeline entry that is also on a contact's timeline will be kept.");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "1 timeline entry that is also on a contact's timeline will be kept.",
+  );
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(rows).toHaveCount(1);
   await page.reload();
@@ -54,7 +65,10 @@ test("deleting a deal keeps its organization and contact, and its name in the ti
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/deals$/);
   await expect(row(page, "Regional rollout")).toHaveCount(0);
-  expect([(await read(app, "contacts")).length, (await read(app, "organizations")).length]).toEqual([60, 25]);
+  expect([
+    (await read<Contact[]>(app, "contacts")).length,
+    (await read<Organization[]>(app, "organizations")).length,
+  ]).toEqual([60, 25]);
   await page.goto("/contacts/1");
   await expect(page.getByText("Regional rollout (deleted deal)").first()).toBeVisible();
 });

@@ -4,7 +4,13 @@ import { showMonth, showMonthYear } from "../../lib/dates";
 import { count, money, shortMoney } from "../../lib/format";
 import { AXIS, CHART_SIZE, ChartPanel, Tip } from "./ChartPanel";
 
-const LABEL = { fill: "var(--color-midnight)", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, letterSpacing: "-0.03em" };
+const LABEL = {
+  fill: "var(--color-midnight)",
+  fontFamily: "var(--font-mono)",
+  fontSize: 13,
+  fontWeight: 600,
+  letterSpacing: "-0.03em",
+};
 
 /** Every month has a point to hover, but only the current one is marked and labelled. */
 function currentPoint(months: MonthWon[]) {
@@ -31,7 +37,13 @@ export const RevenueWon = ({ months }: { months: MonthWon[] }) => (
     heads={["Month", "Revenue"]}
     rows={months.map((m) => [showMonthYear(m.month), money(m.value)])}
   >
-    <ComposedChart responsive data={months} style={CHART_SIZE} margin={{ top: 24, right: 20, bottom: 0, left: 0 }} aria-label="Revenue won by month">
+    <ComposedChart
+      responsive
+      data={months}
+      style={CHART_SIZE}
+      margin={{ top: 24, right: 20, bottom: 0, left: 0 }}
+      aria-label="Revenue won by month"
+    >
       <CartesianGrid vertical={false} stroke="var(--color-lost)" />
       <XAxis dataKey="month" padding={{ left: 18, right: 18 }} tickFormatter={showMonth} interval={0} {...AXIS} />
       <YAxis
@@ -50,7 +62,14 @@ export const RevenueWon = ({ months }: { months: MonthWon[] }) => (
           return active && month ? <Tip value={money(month.value)} label={showMonthYear(month.month)} /> : null;
         }}
       />
-      <Area dataKey="value" stroke="none" fill="var(--color-cerulean)" fillOpacity={0.09} activeDot={false} isAnimationActive={false} />
+      <Area
+        dataKey="value"
+        stroke="none"
+        fill="var(--color-cerulean)"
+        fillOpacity={0.09}
+        activeDot={false}
+        isAnimationActive={false}
+      />
       <Line
         dataKey="value"
         stroke="var(--color-cerulean)"
@@ -70,7 +89,13 @@ export const DealsWon = ({ months }: { months: MonthWon[] }) => (
     heads={["Month", "Deals"]}
     rows={months.map((m) => [showMonthYear(m.month), String(m.count)])}
   >
-    <BarChart responsive data={months} style={CHART_SIZE} margin={{ top: 24, right: 8, bottom: 0, left: 8 }} aria-label="Deals won by month">
+    <BarChart
+      responsive
+      data={months}
+      style={CHART_SIZE}
+      margin={{ top: 24, right: 8, bottom: 0, left: 8 }}
+      aria-label="Deals won by month"
+    >
       <XAxis dataKey="month" tickFormatter={showMonth} interval={0} {...AXIS} />
       <YAxis hide domain={[0, (most: number) => Math.max(most, 1)]} />
       <Tooltip

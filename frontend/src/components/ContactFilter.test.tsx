@@ -10,12 +10,21 @@ const people = [
   contact(4, "Dev Customer", { status: "customer", email: "dev@example.com" }),
 ];
 
-const names = () => screen.queryAllByRole("link").map((link) => link.textContent).filter((name) => !name?.includes("@"));
+const names = () =>
+  screen
+    .queryAllByRole("link")
+    .map((link) => link.textContent)
+    .filter((name) => !name?.includes("@"));
 
 test("shows a count for each status, and works together with search", async () => {
   const { user } = show(<ContactsTable contacts={people} onAdd={vi.fn()} onEdit={vi.fn()} />);
   const filter = within(screen.getByRole("group", { name: "Show contacts by status" }));
-  expect(filter.getAllByRole("button").map((button) => button.textContent)).toEqual(["All4", "Leads2", "Qualified1", "Customers1"]);
+  expect(filter.getAllByRole("button").map((button) => button.textContent)).toEqual([
+    "All4",
+    "Leads2",
+    "Qualified1",
+    "Customers1",
+  ]);
   expect(names()).toHaveLength(4);
 
   await user.click(filter.getByRole("button", { name: /Leads/ }));

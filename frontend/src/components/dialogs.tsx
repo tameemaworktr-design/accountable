@@ -51,7 +51,15 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** Asks before doing something that can't be undone. */
-export function Confirm({ title, children, action, cancel = "Cancel", ready = true, onConfirm, onClose }: {
+export function Confirm({
+  title,
+  children,
+  action,
+  cancel = "Cancel",
+  ready = true,
+  onConfirm,
+  onClose,
+}: {
   title: string;
   children: ReactNode;
   action: string;

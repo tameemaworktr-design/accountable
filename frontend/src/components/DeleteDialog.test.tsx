@@ -56,3 +56,37 @@ test("cancel deletes nothing", async () => {
   expect(onClose).toHaveBeenCalled();
   expect(sent).toEqual([]);
 });
+
+test("when deleting fails, a message explains and the question stays open", async () => {
+  const onClose = vi.fn();
+  const onDeleted = vi.fn();
+  const { user } = show(
+    <DeleteDialog kind="contacts" record={{ id: 3, name: "Priya Raman" }} onDeleted={onDeleted} onClose={onClose} />,
+    {
+      "GET contacts/3/delete-impact": { body: { deals: 0, activities_kept: 0, activities_deleted: 0 } },
+      "DELETE contacts/3": { status: 500 },
+    },
+  );
+  await screen.findByText("This can't be undone.");
+  await user.click(screen.getByRole("button", { name: "Delete" }));
+  expect(await screen.findByText(/Couldn't delete the contact\. Check that Accountable/)).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+  expect(onClose).not.toHaveBeenCalled();
+  expect(onDeleted).not.toHaveBeenCalled();
+});
+
+test("nothing can be deleted until what's linked to it is known", async () => {
+  const answers: Parameters<typeof show>[1] = { "GET deals/3/delete-impact": { status: 500 } };
+  const { user } = show(<DeleteDialog kind="deals" record={{ id: 3, name: "Rollout" }} onClose={vi.fn()} />, answers);
+  const confirm = await screen.findByRole("button", { name: "Delete" });
+  expect(screen.getByText("Checking what's linked to it")).toBeVisible();
+  expect(confirm).toBeDisabled();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't check what's linked to it.");
+  expect(confirm).toBeDisabled();
+
+  answers["GET deals/3/delete-impact"] = { body: { activities_kept: 0, activities_deleted: 2 } };
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("2 timeline entries will be deleted.")).toBeVisible();
+  expect(confirm).toBeEnabled();
+});

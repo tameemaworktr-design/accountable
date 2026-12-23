@@ -1,4 +1,10 @@
-import { type ColumnDef, createSortedRowModel, type RowData, rowSortingFeature, tableFeatures } from "@tanstack/react-table";
+import {
+  type ColumnDef,
+  createSortedRowModel,
+  type RowData,
+  rowSortingFeature,
+  tableFeatures,
+} from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import type { Contact, Deal, Organization } from "../api/types";
 import { STAGES } from "./stages";

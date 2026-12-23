@@ -21,13 +21,13 @@ def activity_query():
 
 
 def timeline(connection: Connection, contact_id: int | None, deal_id: int | None):
-    if (contact_id is None) == (deal_id is None):
-        raise FieldError("contact_id", "Ask for one contact's timeline or one deal's.")
-    if deal_id is not None:
+    if deal_id is not None and contact_id is None:
         records.find(connection, deals, deal_id)
         return connection.execute(activity_query().where(activities.c.deal_id == deal_id)).all()
-    records.find(connection, contacts, contact_id)
-    return connection.execute(activity_query().where(activities.c.contact_id == contact_id)).all()
+    if contact_id is not None and deal_id is None:
+        records.find(connection, contacts, contact_id)
+        return connection.execute(activity_query().where(activities.c.contact_id == contact_id)).all()
+    raise FieldError("contact_id", "Ask for one contact's timeline or one deal's.")
 
 
 def open_activity(connection: Connection, activity_id: int):

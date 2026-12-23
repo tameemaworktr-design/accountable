@@ -12,10 +12,23 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm test` runs all the tests and fails if any test fails, or if unit tests cover less than 80% of the frontend or the backend
+- `npm run check` runs every check: formatting, lint, types, secrets and `npm test`
+- `npm run check:quick` runs the same checks without the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+
+The checks use:
+
+- Prettier and ESLint for the frontend, end-to-end tests and scripts, with the recommended TypeScript, React Hooks and accessibility rules
+- ruff for the backend's formatting and lint
+- A maximum cyclomatic complexity of 15 per function, in both languages
+- `tsc` and ty for types
+- gitleaks for secrets, in the files and in Git's history. The git-ignored `.env` is allowed. It's installed separately
+
+`tsc` is TypeScript 7. typescript-eslint doesn't support that yet, so the `typescript` package is Microsoft's TypeScript 6 compatibility package, and `@typescript/native` is TypeScript 7.
 
 Testing will cover:
 

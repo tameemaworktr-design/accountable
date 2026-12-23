@@ -19,32 +19,43 @@ test("a missing name is explained beside the field, and nothing is sent", async 
 test("a problem the backend finds sits beside its field and keeps what was typed", async () => {
   const onClose = vi.fn();
   const { user } = show(<OrganizationForm onClose={onClose} />, {
-    "POST organizations": { status: 422, body: { message: "Some fields need another look.", errors: { website: "Enter a web address." } } },
+    "POST organizations": {
+      status: 422,
+      body: { message: "Some fields need another look.", errors: { website: "Enter a web address." } },
+    },
   });
   await user.type(nameBox(), "Northwind");
   await user.type(screen.getByLabelText("Website"), "refused.example.com");
   await user.click(save());
   await waitFor(() => expect(screen.getByLabelText("Website")).toHaveAccessibleDescription("Enter a web address."));
   expect(screen.getByLabelText("Website")).toHaveFocus();
-  expect([nameBox(), screen.getByLabelText("Website")].map((box) => (box as HTMLInputElement).value)).toEqual(["Northwind", "refused.example.com"]);
+  expect([nameBox(), screen.getByLabelText("Website")].map((box) => (box as HTMLInputElement).value)).toEqual([
+    "Northwind",
+    "refused.example.com",
+  ]);
   expect(onClose).not.toHaveBeenCalled();
 });
 
-test.each(["nonsense", "javascript:alert(1)", "two words.com", "ftp://a.example.com"])("%s isn't sent as a website", async (link) => {
-  const { user, sent } = show(<OrganizationForm onClose={vi.fn()} />);
-  await user.type(nameBox(), "Northwind");
-  await user.type(screen.getByLabelText("Website"), link);
-  await user.click(save());
-  await waitFor(() => expect(screen.getByLabelText("Website")).toBeInvalid());
-  expect(sent).toEqual([]);
-});
+test.each(["nonsense", "javascript:alert(1)", "two words.com", "ftp://a.example.com"])(
+  "%s isn't sent as a website",
+  async (link) => {
+    const { user, sent } = show(<OrganizationForm onClose={vi.fn()} />);
+    await user.type(nameBox(), "Northwind");
+    await user.type(screen.getByLabelText("Website"), link);
+    await user.click(save());
+    await waitFor(() => expect(screen.getByLabelText("Website")).toBeInvalid());
+    expect(sent).toEqual([]);
+  },
+);
 
 test("when saving fails, a message explains and the form stays open", async () => {
   const onClose = vi.fn();
   const { user } = show(<OrganizationForm onClose={onClose} />, { "POST organizations": { status: 500 } });
   await user.type(nameBox(), "Northwind");
   await user.click(save());
-  expect(await screen.findByText(/Couldn't save the organization\. Check that Accountable is still running/)).toBeInTheDocument();
+  expect(
+    await screen.findByText(/Couldn't save the organization\. Check that Accountable is still running/),
+  ).toBeInTheDocument();
   expect(nameBox()).toHaveValue("Northwind");
   expect(onClose).not.toHaveBeenCalled();
 });

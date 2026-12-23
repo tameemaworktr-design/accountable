@@ -22,17 +22,19 @@ export function ContactForm(props: Props) {
   );
 }
 
+function startingValues(contact?: Contact, organizationId?: number) {
+  return {
+    name: contact?.name ?? "",
+    job_title: contact?.job_title ?? "",
+    organization_id: String(contact ? (contact.organization_id ?? "") : (organizationId ?? "")),
+    status: contact?.status ?? "lead",
+    email: contact?.email ?? "",
+    phone: contact?.phone ?? "",
+  };
+}
+
 function Form({ contact, organizationId, organizations, onClose }: Props & { organizations: Organization[] }) {
-  const form = useForm({
-    defaultValues: {
-      name: contact?.name ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: String(contact ? (contact.organization_id ?? "") : (organizationId ?? "")),
-      status: contact?.status ?? "lead",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-    },
-  });
+  const form = useForm({ defaultValues: startingValues(contact, organizationId) });
   const { errors, dirtyFields } = form.formState;
   const save = useSave<Contact>();
   return (
@@ -55,10 +57,16 @@ function Form({ contact, organizationId, organizations, onClose }: Props & { org
         <option value="">No organization</option>
         <RecordOptions records={organizations} />
       </SelectField>
-      <TextField label="Email" type="email" error={errors.email?.message} {...form.register("email", {
+      <TextField
+        label="Email"
+        type="email"
+        error={errors.email?.message}
+        {...form.register("email", {
           validate: (typed) =>
-            /^([^@\s]+@[^@\s]+\.[^@\s]+)?$/.test(typed.trim()) || "Enter a full email address, such as name@example.com.",
-        })} />
+            /^([^@\s]+@[^@\s]+\.[^@\s]+)?$/.test(typed.trim()) ||
+            "Enter a full email address, such as name@example.com.",
+        })}
+      />
       <TextField label="Phone" type="tel" error={errors.phone?.message} {...form.register("phone")} />
       <SelectField label="Status" error={errors.status?.message} {...form.register("status")}>
         <option value="lead">Lead</option>

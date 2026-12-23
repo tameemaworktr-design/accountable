@@ -35,7 +35,11 @@ export const useDeleteImpact = <K extends Kind>(kind: K, id: number) =>
 export const useTimeline = (of: TimelineOf) =>
   useQuery({
     queryKey: ["activities", of],
-    queryFn: () => request<Activity[]>("GET", `activities?${new URLSearchParams(Object.entries(of).map(([k, v]) => [k, String(v)]))}`),
+    queryFn: () =>
+      request<Activity[]>(
+        "GET",
+        `activities?${new URLSearchParams(Object.entries(of).map(([k, v]) => [k, String(v)]))}`,
+      ),
   });
 
 export const useDashboard = () =>

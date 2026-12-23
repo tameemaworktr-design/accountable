@@ -10,7 +10,11 @@ const CHOICES: { value: StatusFilter; name: string }[] = [
   { value: "customer", name: "Customers" },
 ];
 
-export function ContactFilter({ contacts, chosen, onChoose }: {
+export function ContactFilter({
+  contacts,
+  chosen,
+  onChoose,
+}: {
   contacts: Contact[];
   chosen: StatusFilter;
   onChoose: (status: StatusFilter) => void;
@@ -28,7 +32,9 @@ export function ContactFilter({ contacts, chosen, onChoose }: {
           }`}
         >
           {name}
-          <Count>{value === "all" ? contacts.length : contacts.filter((contact) => contact.status === value).length}</Count>
+          <Count>
+            {value === "all" ? contacts.length : contacts.filter((contact) => contact.status === value).length}
+          </Count>
         </button>
       ))}
     </div>

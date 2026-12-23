@@ -1,0 +1,11 @@
+# The course's own files, and documents written by hand
+community_contributions/
+course/
+docs/
+*.md
+
+# Settings that belong to coding agents
+.claude/
+.mcp.json
+
+package-lock.json

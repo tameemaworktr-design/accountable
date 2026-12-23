@@ -9,7 +9,19 @@ import { DealForm } from "../components/DealForm";
 import { DeleteDialog, NOUN } from "../components/DeleteDialog";
 import { OrganizationForm } from "../components/OrganizationForm";
 import { TimelinePanel } from "../components/Timeline";
-import { Button, Count, Empty, LateLabel, Loaded, OutsideLink, PageTitle, Panel, StageLabel, StatusLabel, TextLink } from "../components/ui";
+import {
+  Button,
+  Count,
+  Empty,
+  LateLabel,
+  Loaded,
+  OutsideLink,
+  PageTitle,
+  Panel,
+  StageLabel,
+  StatusLabel,
+  TextLink,
+} from "../components/ui";
 import { isLate, showDate, useToday } from "../lib/dates";
 import { money } from "../lib/format";
 import { expectedRevenue } from "../lib/money";
@@ -35,7 +47,12 @@ function RecordPage<K extends Kind>({ kind, children }: { kind: K; children: (re
   return /^\d{1,15}$/.test(id) ? <LoadedRecord key={id} {...{ kind, missing, children }} id={Number(id)} /> : missing;
 }
 
-function LoadedRecord<K extends Kind>({ kind, id, missing, children }: {
+function LoadedRecord<K extends Kind>({
+  kind,
+  id,
+  missing,
+  children,
+}: {
   kind: K;
   id: number;
   missing: ReactNode;
@@ -72,7 +89,12 @@ function LoadedRecord<K extends Kind>({ kind, id, missing, children }: {
           <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-5">{children(record)}</div>
           {editing && <EditForm kind={kind} record={record} onClose={() => setEditing(false)} />}
           {deleting && (
-            <DeleteDialog kind={kind} record={record} onDeleted={() => navigate(`/${kind}`)} onClose={() => setDeleting(false)} />
+            <DeleteDialog
+              kind={kind}
+              record={record}
+              onDeleted={() => navigate(`/${kind}`)}
+              onClose={() => setDeleting(false)}
+            />
           )}
         </>
       )}
@@ -103,7 +125,14 @@ function Details({ rows }: { rows: [label: string, value: ReactNode][] }) {
 
 const Figure = ({ children }: { children: ReactNode }) => <span className="figure">{children}</span>;
 
-function Linked({ title, count, onAdd, add, empty, children }: {
+function Linked({
+  title,
+  count,
+  onAdd,
+  add,
+  empty,
+  children,
+}: {
   title: string;
   count: number;
   onAdd: () => void;
@@ -133,7 +162,13 @@ function Linked({ title, count, onAdd, add, empty, children }: {
 
 const linkedRow = "grid items-center gap-3 rounded-[10px] px-2.5 py-2 hover:bg-hover";
 
-function DealsPanel({ belongs, start }: { belongs: (deal: Deal) => boolean; start: { organization_id?: number | null; contact_id?: number } }) {
+function DealsPanel({
+  belongs,
+  start,
+}: {
+  belongs: (deal: Deal) => boolean;
+  start: { organization_id?: number | null; contact_id?: number };
+}) {
   const deals = useRecords("deals");
   const today = useToday();
   const [adding, setAdding] = useState(false);
@@ -143,7 +178,13 @@ function DealsPanel({ belongs, start }: { belongs: (deal: Deal) => boolean; star
         {(all) => {
           const theirs = all.filter(belongs).sort((a, b) => compare(a.name, b.name));
           return (
-            <Linked title="Deals" count={theirs.length} add="Add deal" onAdd={() => setAdding(true)} empty="No deals yet.">
+            <Linked
+              title="Deals"
+              count={theirs.length}
+              add="Add deal"
+              onAdd={() => setAdding(true)}
+              empty="No deals yet."
+            >
               {theirs.map((deal) => (
                 <li key={deal.id} className={`${linkedRow} grid-cols-[minmax(0,1fr)_110px_100px_170px]`}>
                   <TextLink to={`/deals/${deal.id}`} className="font-semibold break-words">
@@ -176,9 +217,17 @@ function ContactsPanel({ organizationId }: { organizationId: number }) {
     <>
       <Loaded query={contacts} what="the contacts">
         {(all) => {
-          const theirs = all.filter((contact) => contact.organization_id === organizationId).sort((a, b) => compare(a.name, b.name));
+          const theirs = all
+            .filter((contact) => contact.organization_id === organizationId)
+            .sort((a, b) => compare(a.name, b.name));
           return (
-            <Linked title="Contacts" count={theirs.length} add="Add contact" onAdd={() => setAdding(true)} empty="No contacts yet.">
+            <Linked
+              title="Contacts"
+              count={theirs.length}
+              add="Add contact"
+              onAdd={() => setAdding(true)}
+              empty="No contacts yet."
+            >
               {theirs.map((contact) => (
                 <li key={contact.id} className={`${linkedRow} grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px]`}>
                   <TextLink to={`/contacts/${contact.id}`} className="font-semibold break-words">
@@ -208,7 +257,9 @@ export const OrganizationPage = () => (
             ["Industry", organization.industry],
             [
               "Website",
-              organization.website && <OutsideLink href={organization.website}>{shortAddress(organization.website)}</OutsideLink>,
+              organization.website && (
+                <OutsideLink href={organization.website}>{shortAddress(organization.website)}</OutsideLink>
+              ),
             ],
             ["Open deals, US dollars", <Figure key="value">{money(organization.open_deal_value)}</Figure>],
             ["Notes", organization.notes],
@@ -216,7 +267,10 @@ export const OrganizationPage = () => (
         />
         <div className="grid min-w-0 gap-5">
           <ContactsPanel organizationId={organization.id} />
-          <DealsPanel belongs={(deal) => deal.organization_id === organization.id} start={{ organization_id: organization.id }} />
+          <DealsPanel
+            belongs={(deal) => deal.organization_id === organization.id}
+            start={{ organization_id: organization.id }}
+          />
         </div>
       </>
     )}
@@ -264,7 +318,10 @@ export function DealPage() {
               ["Stage", <StageLabel key="stage" stage={deal.stage} />],
               ["Value, US dollars", deal.value !== null && <Figure>{money(deal.value)}</Figure>],
               ["Probability of close", <Figure key="probability">{deal.probability}%</Figure>],
-              ["Expected revenue, US dollars", <Figure key="expected">{money(expectedRevenue(deal.value, deal.probability))}</Figure>],
+              [
+                "Expected revenue, US dollars",
+                <Figure key="expected">{money(expectedRevenue(deal.value, deal.probability))}</Figure>,
+              ],
               [
                 closeDateLabel(deal.stage),
                 deal.close_date && (
@@ -276,9 +333,14 @@ export function DealPage() {
               ],
               [
                 "Organization",
-                deal.organization_id && <TextLink to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</TextLink>,
+                deal.organization_id && (
+                  <TextLink to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</TextLink>
+                ),
               ],
-              ["Main contact", deal.contact_id && <TextLink to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</TextLink>],
+              [
+                "Main contact",
+                deal.contact_id && <TextLink to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</TextLink>,
+              ],
             ]}
           />
           <TimelinePanel of={{ deal_id: deal.id }} />

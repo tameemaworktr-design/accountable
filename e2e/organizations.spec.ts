@@ -1,3 +1,4 @@
+import type { Contact, Deal } from "../frontend/src/api/types";
 import { expect, read, row, test } from "./fixtures";
 
 test("add, search, sort, edit and delete an organization", async ({ page }) => {
@@ -14,7 +15,10 @@ test("add, search, sort, edit and delete an organization", async ({ page }) => {
   await expect(page.getByText("Organization saved")).toBeVisible();
   await page.reload();
   await expect(row(page, "Aardvark Analytics")).toContainText("Research");
-  await expect(page.getByRole("link", { name: "aardvark.example.com" })).toHaveAttribute("href", "https://aardvark.example.com");
+  await expect(page.getByRole("link", { name: "aardvark.example.com" })).toHaveAttribute(
+    "href",
+    "https://aardvark.example.com",
+  );
 
   const names = page.locator("tbody tr td:first-child");
   await expect(names.first()).toHaveText("Aardvark Analytics");
@@ -57,5 +61,7 @@ test("deleting an organization asks with real counts, and keeps its contacts and
   await expect(row(page, "Priya Raman")).not.toContainText("Northwind");
   await page.goto("/deals");
   await expect(row(page, "Regional rollout")).not.toContainText("Northwind");
-  expect([(await read(app, "contacts")).length, (await read(app, "deals")).length]).toEqual([60, 60]);
+  expect([(await read<Contact[]>(app, "contacts")).length, (await read<Deal[]>(app, "deals")).length]).toEqual([
+    60, 60,
+  ]);
 });

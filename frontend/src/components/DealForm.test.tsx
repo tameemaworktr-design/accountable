@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import type { Deal } from "../api/types";
 import { today } from "../lib/dates";
@@ -129,4 +129,24 @@ test("a closed deal can be renamed even if the computer's date has gone back sin
   const { user, box, save } = await open(deal({ stage: "Won", probability: 100, close_date: "2099-01-01" }));
   await user.type(box(/^Name/), " 2");
   expect((await save())?.body).toEqual({ name: "Rollout 2" });
+});
+
+test("a won deal's probability is fixed, and reopening it explains the close date", async () => {
+  const { user, box } = await open(deal({ stage: "Won", probability: 100, close_date: "2026-11-05" }));
+  expect(box("Probability, %")).toHaveAttribute("readonly");
+  expect(box("Probability, %")).toHaveAccessibleDescription("A deal at Won is always 100%.");
+  await user.selectOptions(box("Stage"), "Proposal");
+  expect(box("Probability, %")).not.toHaveAttribute("readonly");
+  expect(box("Expected close")).toHaveAccessibleDescription(
+    "This reopens the deal. Enter a new date, or leave it blank.",
+  );
+});
+
+test("a deal can't have closed in the future", async () => {
+  const { user, box, sent } = await open(deal());
+  await user.selectOptions(box("Stage"), "Won");
+  fireEvent.change(box("Closed"), { target: { value: "2099-01-01" } });
+  await user.click(screen.getByRole("button", { name: "Save deal" }));
+  expect(await screen.findByText("The date a deal closed can't be in the future.")).toBeVisible();
+  expect(sent).toEqual([]);
 });

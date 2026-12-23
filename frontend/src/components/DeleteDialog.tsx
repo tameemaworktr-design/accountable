@@ -19,7 +19,8 @@ function organizationEffects({ contacts, deals }: OrganizationImpact): string[] 
 
 function activityEffects({ activities_kept, activities_deleted }: DealImpact, linkedTo: string): string[] {
   return [
-    activities_kept > 0 && `${entries(activities_kept)} that ${isKept(activities_kept)} also on ${linkedTo} will be kept.`,
+    activities_kept > 0 &&
+      `${entries(activities_kept)} that ${isKept(activities_kept)} also on ${linkedTo} will be kept.`,
     activities_deleted > 0 && `${entries(activities_deleted)} will be deleted.`,
   ].filter((line) => line !== false);
 }
@@ -35,12 +36,19 @@ export function effects<K extends Kind>(kind: K, impact: Impacts[K]): string[] {
   }
   const { deals } = impact as ContactImpact;
   return [
-    deals > 0 ? `Their ${count(deals, "deal")} will be kept, with no main contact.` : "They aren't the main contact for any deals.",
+    deals > 0
+      ? `Their ${count(deals, "deal")} will be kept, with no main contact.`
+      : "They aren't the main contact for any deals.",
     ...activityEffects(impact as ContactImpact, "a deal's timeline"),
   ];
 }
 
-export function DeleteDialog<K extends Kind>({ kind, record, onDeleted, onClose }: {
+export function DeleteDialog<K extends Kind>({
+  kind,
+  record,
+  onDeleted,
+  onClose,
+}: {
   kind: K;
   record: { id: number; name: string };
   onDeleted?: () => void;
@@ -63,7 +71,13 @@ export function DeleteDialog<K extends Kind>({ kind, record, onDeleted, onClose 
   }
 
   return (
-    <Confirm title={`Delete ${record.name}?`} action="Delete" ready={impact.isSuccess} onConfirm={confirm} onClose={onClose}>
+    <Confirm
+      title={`Delete ${record.name}?`}
+      action="Delete"
+      ready={impact.isSuccess}
+      onConfirm={confirm}
+      onClose={onClose}
+    >
       {impact.isSuccess && (
         <div className="space-y-1.5">
           {effects(kind, impact.data).map((line) => (

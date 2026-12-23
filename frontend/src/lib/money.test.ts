@@ -8,6 +8,10 @@ test.each(examples)("$value at $probability% is expected to bring in $expected",
 
 test("each deal is rounded before adding", () => {
   const deal = { value: 1005, probability: 10 };
-  expect(totalsOf([deal, deal, { value: null, probability: 10 }])).toEqual({ count: 3, value: 2010, expected_revenue: 202 });
+  expect(totalsOf([deal, deal, { value: null, probability: 10 }])).toEqual({
+    count: 3,
+    value: 2010,
+    expected_revenue: 202,
+  });
   expect(totalsOf([])).toEqual({ count: 0, value: 0, expected_revenue: 0 });
 });

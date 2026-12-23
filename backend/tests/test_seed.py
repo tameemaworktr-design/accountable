@@ -1,6 +1,7 @@
 import re
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
@@ -73,6 +74,12 @@ def test_follow_ups(data):
     assert sum(today < day <= today + timedelta(days=14) for day in waiting) >= 6
 
 
+def stages_in(description: str) -> tuple[str, str]:
+    match = re.fullmatch(r"Moved from (\w+) to (\w+)", description)
+    assert match, description
+    return match[1], match[2]
+
+
 def test_sample_records_obey_the_rules(data):
     today = clock.today()
     status = {row.id: row.status for row in data["contacts"]}
@@ -83,8 +90,8 @@ def test_sample_records_obey_the_rules(data):
         if row.type == "stage_change":
             history.setdefault(row.deal_id, []).append(row)
     for deal in data["deals"]:
-        moves = [re.fullmatch(r"Moved from (\w+) to (\w+)", row.description).groups() for row in history.get(deal.id, [])]
-        assert all(earlier[1] == later[0] for earlier, later in zip(moves, moves[1:])), deal.name
+        moves = [stages_in(row.description) for row in history.get(deal.id, [])]
+        assert all(earlier[1] == later[0] for earlier, later in pairwise(moves)), deal.name
         assert not moves or moves[-1][1] == deal.stage
         if is_open(deal.stage):
             assert deal.lost_from_stage is None

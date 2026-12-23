@@ -19,12 +19,18 @@ export const SalesFunnel = ({ steps }: { steps: FunnelStep[] }) => (
     ) : (
       <div className="relative">
         <div className="absolute inset-y-0 right-[150px] left-[100px]">
-          <FunnelChart responsive style={{ width: "100%", height: STEP_HEIGHT * steps.length }} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+          <FunnelChart
+            responsive
+            style={{ width: "100%", height: STEP_HEIGHT * steps.length }}
+            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          >
             <Tooltip
               isAnimationActive={false}
               content={({ active, payload }) => {
                 const step = payload?.[0]?.payload as FunnelStep | undefined;
-                return active && step ? <Tip value={money(step.value)} label={`${step.stage}, ${step.percent}% of the first step`} /> : null;
+                return active && step ? (
+                  <Tip value={money(step.value)} label={`${step.stage}, ${step.percent}% of the first step`} />
+                ) : null;
               }}
             />
             <Funnel

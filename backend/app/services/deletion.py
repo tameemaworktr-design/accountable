@@ -12,7 +12,7 @@ from app.tables import activities, contacts, deals, organizations
 
 
 def _count(connection: Connection, *conditions) -> int:
-    return connection.scalar(select(func.count()).where(*conditions))
+    return connection.execute(select(func.count()).where(*conditions)).scalar_one()
 
 
 def organization_impact(connection: Connection, organization_id: int) -> dict:
@@ -49,9 +49,7 @@ def delete_organization(connection: Connection, organization_id: int) -> None:
 
 def delete_contact(connection: Connection, contact_id: int) -> None:
     records.find(connection, contacts, contact_id)
-    connection.execute(
-        delete(activities).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))
-    )
+    connection.execute(delete(activities).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)))
     connection.execute(delete(contacts).where(contacts.c.id == contact_id))
 
 

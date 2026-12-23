@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { day, expect, read, shownDate, test } from "./fixtures";
+import type { Contact } from "../frontend/src/api/types";
+import { day, dealNamed, expect, read, shownDate, test } from "./fixtures";
 
 const column = (page: Page, stage: string) => page.getByRole("region", { name: stage, exact: true });
 const card = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
@@ -50,7 +51,11 @@ test("a card dropped higher or lower in its own column stays there", async ({ pa
   let done = saved(page);
   await drag(page, "Regional rollout", card(page, "Head office refit"), 0.7);
   await done;
-  expect((await names(page, "Negotiation")).slice(0, 3)).toEqual(["Turbine monitoring", "Head office refit", "Regional rollout"]);
+  expect((await names(page, "Negotiation")).slice(0, 3)).toEqual([
+    "Turbine monitoring",
+    "Head office refit",
+    "Regional rollout",
+  ]);
   done = saved(page);
   await drag(page, "Head office refit", card(page, "Turbine monitoring"), 0.2);
   await done;
@@ -98,14 +103,17 @@ test("cards move with the keyboard, within a column and between them", async ({ 
   await expect(column(page, "Proposal").getByRole("group", { name: "Regional rollout" })).toContainText("50%");
 });
 
-test("winning a deal sets its date and makes its contact a customer, and reopening asks for a date", async ({ page, app }) => {
-  expect((await read(app, "contacts/1")).status).toBe("qualified");
+test("winning a deal sets its date and makes its contact a customer, and reopening asks for a date", async ({
+  page,
+  app,
+}) => {
+  expect((await read<Contact>(app, "contacts/1")).status).toBe("qualified");
   let done = saved(page);
   await drag(page, "Regional rollout", column(page, "Won").getByRole("group").first(), 0.3);
   await done;
   await expect(column(page, "Won").getByRole("group", { name: "Regional rollout" })).toContainText(shownDate(day()));
   expect((await totals(page))[0]).toBe("29");
-  expect((await read(app, "contacts/1")).status).toBe("customer");
+  expect((await read<Contact>(app, "contacts/1")).status).toBe("customer");
 
   for (const answer of ["Save date", "Skip"]) {
     done = saved(page);
@@ -117,13 +125,15 @@ test("winning a deal sets its date and makes its contact a customer, and reopeni
     await page.waitForTimeout(100);
     await question.getByRole("button", { name: answer }).click();
     await expect(question).toHaveCount(0);
-    await expect(card(page, "Regional rollout")).toContainText(answer === "Skip" ? "No close date" : shownDate(day(20)));
+    await expect(card(page, "Regional rollout")).toContainText(
+      answer === "Skip" ? "No close date" : shownDate(day(20)),
+    );
     if (answer === "Skip") break;
     done = saved(page);
     await drag(page, "Regional rollout", column(page, "Won").getByRole("group").first(), 0.3);
     await done;
   }
-  expect((await read(app, "contacts/1")).status).toBe("customer");
+  expect((await read<Contact>(app, "contacts/1")).status).toBe("customer");
 });
 
 test("a deal added in a column starts at that stage, on top", async ({ page }) => {
@@ -152,7 +162,7 @@ test("quick moves one after another are all saved, in order", async ({ page, app
   await drag(page, "Regional rollout", card(page, "Guest wifi upgrade"), 0.3);
   await drag(page, "Turbine monitoring", card(page, "Site safety system"), 0.3);
   const shown = await Promise.all(["Qualified", "Proposal", "Negotiation"].map((stage) => names(page, stage)));
-  await expect.poll(async () => (await read<any[]>(app, "deals")).find((d) => d.name === "Turbine monitoring").stage).toBe("Proposal");
+  await expect.poll(async () => (await dealNamed(app, "Turbine monitoring")).stage).toBe("Proposal");
   await page.unrouteAll({ behavior: "wait" });
   await page.reload();
   await expect(card(page, "Regional rollout")).toBeVisible();
@@ -190,7 +200,10 @@ test("after quick moves, a new date is asked for each deal left open, and no oth
   await page.unrouteAll({ behavior: "wait" });
 });
 
-test("the arrow keys reach the next column, even an empty one, and move one place within a column", async ({ page, app }) => {
+test("the arrow keys reach the next column, even an empty one, and move one place within a column", async ({
+  page,
+  app,
+}) => {
   for (const { id, stage } of await read<{ id: number; stage: string }[]>(app, "deals")) {
     if (stage === "Proposal") await fetch(`${app.api}/deals/${id}`, { method: "DELETE" });
   }
@@ -210,7 +223,7 @@ test("the arrow keys reach the next column, even an empty one, and move one plac
       await page.waitForTimeout(300);
     }
     await expect(column(page, stage).getByRole("group", { name: moving }), `${keys} to ${stage}`).toBeVisible();
-    await expect.poll(async () => (await read<any[]>(app, "deals")).find((d) => d.name === moving).stage).toBe(stage);
+    await expect.poll(async () => (await dealNamed(app, moving)).stage).toBe(stage);
   }
 
   const before = await names(page, "Negotiation");

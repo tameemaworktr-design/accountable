@@ -54,7 +54,10 @@ def test_probability_entered_with_the_stage_wins(api):
 
 
 def test_probability_of_a_closed_deal_cannot_be_set(api, client):
-    for body in ({"name": "Test", "stage": "Won", "probability": 90}, {"name": "Test", "stage": "Lost", "probability": 5}):
+    for body in (
+        {"name": "Test", "stage": "Won", "probability": 90},
+        {"name": "Test", "stage": "Lost", "probability": 5},
+    ):
         assert list(errors(client.post("/api/deals", json=body))) == ["probability"]
     won = api.add("deals", stage="Won")
     assert list(errors(client.patch(f"/api/deals/{won['id']}", json={"probability": 50}))) == ["probability"]

@@ -27,8 +27,8 @@ def check_link(connection: Connection, table: Table, field: str, values: dict) -
 
 
 def add(connection: Connection, table: Table, values: dict) -> int:
-    result = connection.execute(insert(table).values(created_at=clock.now(), **values))
-    return result.inserted_primary_key[0]
+    statement = insert(table).values(created_at=clock.now(), **values).returning(table.c.id)
+    return connection.execute(statement).scalar_one()
 
 
 def edit(connection: Connection, table: Table, record_id: int, changes: dict) -> None:
@@ -38,9 +38,7 @@ def edit(connection: Connection, table: Table, record_id: int, changes: dict) ->
 
 
 def organization_query():
-    contact_count = (
-        select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
-    )
+    contact_count = select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
     of_this = deals.c.organization_id == organizations.c.id
     deal_count = select(func.count()).select_from(deals).where(of_this).scalar_subquery()
     open_value = (

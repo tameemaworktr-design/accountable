@@ -1,5 +1,6 @@
 import { expect, type Page, test as base } from "@playwright/test";
-import { App } from "./servers";
+import type { Deal } from "../frontend/src/api/types";
+import { App, type Ports } from "./servers";
 
 type TestFixtures = {
   /** Call with a pattern when a test causes a browser error on purpose, such as a stopped backend. */
@@ -7,10 +8,21 @@ type TestFixtures = {
   watched: void;
 };
 
-export const test = base.extend<TestFixtures, { app: App }>({
+type WorkerFixtures = {
+  /** The first worker's ports. Each later worker uses the next ones up. */
+  firstPorts: Ports;
+  app: App;
+};
+
+export const test = base.extend<TestFixtures, WorkerFixtures>({
+  firstPorts: [
+    { backend: 8100, frontend: 5273 },
+    { option: true, scope: "worker" },
+  ],
+
   app: [
-    async ({}, use, worker) => {
-      const app = new App(worker.parallelIndex);
+    async ({ firstPorts }, use, worker) => {
+      const app = new App(worker.parallelIndex, firstPorts);
       try {
         await app.start();
         await use(app);
@@ -23,16 +35,10 @@ export const test = base.extend<TestFixtures, { app: App }>({
 
   baseURL: async ({ app }, use) => use(app.url),
 
-  allowConsole: async ({}, use) => {
-    allowed.length = 0;
-    await use((pattern) => allowed.push(pattern));
-  },
-
-  // Every test starts from the sample data, and fails on a console error or warning,
-  // or on a request to another computer
-  watched: [
-    async ({ app, page, allowConsole: _ }, use) => {
-      app.reset();
+  // Every test fails on a console error or warning it didn't allow
+  allowConsole: [
+    async ({ page }, use) => {
+      const allowed: RegExp[] = [];
       const problems: string[] = [];
       page.on("console", (message) => {
         const text = message.text();
@@ -40,6 +46,18 @@ export const test = base.extend<TestFixtures, { app: App }>({
           problems.push(`${message.type()}: ${text}`);
         }
       });
+      await use((pattern) => allowed.push(pattern));
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
+
+  // Every test starts from the sample data, and fails on an uncaught error,
+  // or on a request to another computer
+  watched: [
+    async ({ app, page }, use) => {
+      app.reset();
+      const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
       page.on("request", (request) => {
         const { protocol, hostname } = new URL(request.url());
@@ -52,18 +70,16 @@ export const test = base.extend<TestFixtures, { app: App }>({
   ],
 });
 
-const allowed: RegExp[] = [];
-
 export { expect };
 
 /** Reads records straight from the API, to compare with what the screen shows. */
-export async function read<T = any>(app: App, path: string): Promise<T> {
+export async function read<T = unknown>(app: App, path: string): Promise<T> {
   const answer = await fetch(`${app.api}/${path}`);
   if (!answer.ok) throw new Error(`${path} answered ${answer.status}`);
   return answer.json() as Promise<T>;
 }
 
-export async function send<T = any>(app: App, method: string, path: string, body: object): Promise<T> {
+export async function send<T = unknown>(app: App, method: string, path: string, body: object): Promise<T> {
   const answer = await fetch(`${app.api}/${path}`, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -71,6 +87,12 @@ export async function send<T = any>(app: App, method: string, path: string, body
   });
   if (!answer.ok) throw new Error(`${path} answered ${answer.status}: ${await answer.text()}`);
   return answer.json() as Promise<T>;
+}
+
+export async function dealNamed(app: App, name: string): Promise<Deal> {
+  const deal = (await read<Deal[]>(app, "deals")).find((each) => each.name === name);
+  if (!deal) throw new Error(`No deal is named ${name}`);
+  return deal;
 }
 
 export const row = (page: Page, name: string) =>

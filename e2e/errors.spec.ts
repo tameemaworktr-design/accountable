@@ -1,8 +1,21 @@
 import { expect, test } from "./fixtures";
 
-const SCREENS = ["/", "/organizations", "/contacts", "/deals", "/pipeline", "/organizations/1", "/contacts/1", "/deals/1"];
+const SCREENS = [
+  "/",
+  "/organizations",
+  "/contacts",
+  "/deals",
+  "/pipeline",
+  "/organizations/1",
+  "/contacts/1",
+  "/deals/1",
+];
 
-test("with the backend stopped, every screen explains, and Try again works once it's back", async ({ page, app, allowConsole }) => {
+test("with the backend stopped, every screen explains, and Try again works once it's back", async ({
+  page,
+  app,
+  allowConsole,
+}) => {
   allowConsole(/50\d/);
   await app.stopBackend();
   try {

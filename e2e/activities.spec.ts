@@ -1,3 +1,4 @@
+import type { DashboardFigures } from "../frontend/src/api/types";
 import { day, expect, read, shownDate, test } from "./fixtures";
 
 for (const [kind, address] of [
@@ -50,7 +51,9 @@ test("a change of stage appears in the deal's and contact's timelines and on the
   await page.goto("/contacts/1");
   await expect(first).toContainText("Moved from Negotiation to Won");
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first()).toContainText("Moved from Negotiation to Won");
+  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first()).toContainText(
+    "Moved from Negotiation to Won",
+  );
 });
 
 test("a follow-up shows on the dashboard until it's done, and undo and reopen bring it back", async ({ page, app }) => {
@@ -62,7 +65,10 @@ test("a follow-up shows on the dashboard until it's done, and undo and reopen br
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Dashboard" }).click();
-  const overdue = page.getByRole("region", { name: "Overdue" }).getByRole("listitem").filter({ hasText: "Send the signed copy" });
+  const overdue = page
+    .getByRole("region", { name: "Overdue" })
+    .getByRole("listitem")
+    .filter({ hasText: "Send the signed copy" });
   await expect(overdue).toContainText(shownDate(day(-2)));
   const tick = page.getByRole("checkbox", { name: "Done: Send the signed copy" });
   await tick.click();
@@ -76,5 +82,9 @@ test("a follow-up shows on the dashboard until it's done, and undo and reopen br
   await expect(tick).toBeChecked();
   await tick.click();
   await expect(tick).not.toBeChecked();
-  await expect.poll(async () => (await read(app, "dashboard")).follow_ups.some((f: any) => f.description === "Send the signed copy")).toBe(true);
+  await expect
+    .poll(async () =>
+      (await read<DashboardFigures>(app, "dashboard")).follow_ups.some((f) => f.description === "Send the signed copy"),
+    )
+    .toBe(true);
 });

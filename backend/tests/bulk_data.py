@@ -9,12 +9,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import Connection, insert  # noqa: E402
+from sqlalchemy import Connection, insert
 
-from app import clock, config  # noqa: E402
-from app.db import create_if_missing  # noqa: E402
-from app.stages import LOST, STAGES, USUAL_PROBABILITY, WON, is_open  # noqa: E402
-from app.tables import CONTACT_STATUSES, LOGGED_TYPES, activities, contacts, deals, organizations  # noqa: E402
+from app import clock, config
+from app.db import create_if_missing
+from app.stages import LOST, STAGES, USUAL_PROBABILITY, WON, is_open
+from app.tables import CONTACT_STATUSES, LOGGED_TYPES, activities, contacts, deals, organizations
 
 COUNT = 500
 
@@ -55,7 +55,9 @@ def fill(connection: Connection) -> None:
                 "stage": stage[i],
                 "value": i * 100,
                 "probability": USUAL_PROBABILITY[stage[i]],
-                "close_date": today + timedelta(days=i % 90 - 5) if is_open(stage[i]) else today - timedelta(days=i % 330),
+                "close_date": today + timedelta(days=i % 90 - 5)
+                if is_open(stage[i])
+                else today - timedelta(days=i % 330),
                 "lost_from_stage": "Proposal" if stage[i] == LOST else None,
                 "position": (i - 1) // len(STAGES),
                 "created_at": now,

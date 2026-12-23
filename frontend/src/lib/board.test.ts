@@ -23,7 +23,12 @@ function deal(id: number, stage: Stage, position: number, extra: Partial<Deal> =
 }
 
 // Proposal holds 1, 2, 3 and Won holds 4
-const board = [deal(1, "Proposal", 0), deal(2, "Proposal", 1), deal(3, "Proposal", 2), deal(4, "Won", 0, { probability: 100, close_date: "2026-11-05" })];
+const board = [
+  deal(1, "Proposal", 0),
+  deal(2, "Proposal", 1),
+  deal(3, "Proposal", 2),
+  deal(4, "Won", 0, { probability: 100, close_date: "2026-11-05" }),
+];
 
 const order = (deals: Deal[], stage: Stage) => {
   const column = columnsOf(deals)[stage];

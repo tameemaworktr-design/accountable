@@ -14,7 +14,14 @@ def cards(api):
 
 @pytest.mark.parametrize(
     ("card", "before", "order"),
-    [("C", "A", "CABD"), ("A", "D", "BCAD"), ("A", None, "BCDA"), ("D", "B", "ADBC"), ("B", "C", "ABCD"), ("D", None, "ABCD")],
+    [
+        ("C", "A", "CABD"),
+        ("A", "D", "BCAD"),
+        ("A", None, "BCDA"),
+        ("D", "B", "ADBC"),
+        ("B", "C", "ABCD"),
+        ("D", None, "ABCD"),
+    ],
 )
 def test_move_within_a_column(api, cards, card, before, order):
     api.move(cards[card], "Proposal", before and cards[before])

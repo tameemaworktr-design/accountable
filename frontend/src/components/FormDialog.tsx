@@ -6,7 +6,16 @@ import { Confirm, Modal } from "./dialogs";
 import { Button } from "./ui";
 
 /** A form in a dialog. Problems appear beside their field, and closing a changed form asks first. */
-export function FormDialog<T extends FieldValues>({ title, form, saveLabel, cancelLabel = "Cancel", failure, onSave, onClose, children }: {
+export function FormDialog<T extends FieldValues>({
+  title,
+  form,
+  saveLabel,
+  cancelLabel = "Cancel",
+  failure,
+  onSave,
+  onClose,
+  children,
+}: {
   title: string;
   form: UseFormReturn<T>;
   saveLabel: string;
@@ -74,8 +83,20 @@ interface FieldProps {
   wide?: boolean;
 }
 
-function Field({ label, required, error, hint, wide, children }: FieldProps & {
-  children: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string; "aria-required"?: true }) => ReactNode;
+function Field({
+  label,
+  required,
+  error,
+  hint,
+  wide,
+  children,
+}: FieldProps & {
+  children: (props: {
+    id: string;
+    "aria-invalid"?: true;
+    "aria-describedby"?: string;
+    "aria-required"?: true;
+  }) => ReactNode;
 }) {
   const id = useId();
   const described = error || hint ? `${id}-note` : undefined;
@@ -100,7 +121,15 @@ function Field({ label, required, error, hint, wide, children }: FieldProps & {
   );
 }
 
-export const TextField = ({ label, required, error, hint, wide, className = "", ...rest }: FieldProps & ComponentProps<"input">) => (
+export const TextField = ({
+  label,
+  required,
+  error,
+  hint,
+  wide,
+  className = "",
+  ...rest
+}: FieldProps & ComponentProps<"input">) => (
   <Field {...{ label, required, error, hint, wide }}>
     {(props) => <input type="text" autoComplete="off" className={`${control} ${className}`} {...rest} {...props} />}
   </Field>

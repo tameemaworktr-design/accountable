@@ -21,15 +21,21 @@ export const STAGE_STYLE: Record<Stage, { solid: string; label: string; count: s
   Qualified: { solid: "bg-marigold text-midnight", label: "bg-marigold-tint text-marigold-deep", count: "bg-white/50" },
   Proposal: { solid: "bg-coral text-midnight", label: "bg-coral-tint text-coral-deep", count: "bg-white/50" },
   // White is too faint on plain Cerulean at this size, so solid areas with text use the darker step
-  Negotiation: { solid: "bg-cerulean-deep text-white", label: "bg-cerulean-tint text-cerulean-deep", count: "bg-white/20" },
+  Negotiation: {
+    solid: "bg-cerulean-deep text-white",
+    label: "bg-cerulean-tint text-cerulean-deep",
+    count: "bg-white/20",
+  },
   Won: { solid: "bg-midnight text-white", label: "bg-midnight text-white", count: "bg-white/20" },
   Lost: { solid: "bg-lost text-midnight", label: "bg-lost text-midnight", count: "bg-white/70" },
 };
 
-export const STAGE_FILL = { New: "bg-green", Qualified: "bg-marigold", Proposal: "bg-coral", Negotiation: "bg-cerulean" } as Record<
-  Stage,
-  string
->;
+export const STAGE_FILL = {
+  New: "bg-green",
+  Qualified: "bg-marigold",
+  Proposal: "bg-coral",
+  Negotiation: "bg-cerulean",
+} as Record<Stage, string>;
 
 export interface StageFields {
   stage: Stage;

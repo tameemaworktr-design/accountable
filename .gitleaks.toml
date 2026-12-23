@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Files Git ignores: local secrets in .env, installed libraries and test output"
+paths = [
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])node_modules[\\/]''',
+  '''(^|[\\/])\.venv[\\/]''',
+]

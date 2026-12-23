@@ -97,7 +97,15 @@ def test_bad_input_names_the_field(api, client, kind, field, value):
 
 
 @pytest.mark.parametrize(
-    "link", ["javascript:alert(1)", "JavaScript:alert(1)", " javascript:1", "data:text/html,hi", "file:///c:/x", "ftp://a.example.com"]
+    "link",
+    [
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        " javascript:1",
+        "data:text/html,hi",
+        "file:///c:/x",
+        "ftp://a.example.com",
+    ],
 )
 def test_links_that_are_not_web_pages_are_refused(client, link):
     assert list(errors(client.post("/api/organizations", json={"name": "Test", "website": link}))) == ["website"]

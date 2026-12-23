@@ -20,7 +20,7 @@ def stage_rules(before, sent: dict, today: date) -> dict:
     stage = sent.get("stage", before.stage if before else NEW)
     arriving = before is None or stage != before.stage
     usual = USUAL_PROBABILITY[stage]
-    result = {**sent, "stage": stage}
+    result: dict = {**sent, "stage": stage}
 
     if "probability" in sent and sent["probability"] is None and before is not None:
         raise FieldError("probability", "Enter a whole number from 0 to 100.")

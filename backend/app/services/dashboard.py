@@ -29,7 +29,7 @@ def months_to(today: date) -> list[str]:
 
 
 def won_by_month(rows, today: date) -> list[dict]:
-    months = {month: {"month": month, "count": 0, "value": 0} for month in months_to(today)}
+    months: dict[str, dict] = {month: {"month": month, "count": 0, "value": 0} for month in months_to(today)}
     for row in rows:
         month = months.get(f"{row.close_date:%Y-%m}") if row.stage == WON else None
         if month:
@@ -70,13 +70,9 @@ def figures(connection: Connection) -> dict:
     return {
         "today": today,
         "open_deals": totals(row for row in rows if is_open(row.stage)),
-        "stages": [
-            {"stage": stage, **totals(row for row in rows if row.stage == stage)} for stage in OPEN_STAGES
-        ],
+        "stages": [{"stage": stage, **totals(row for row in rows if row.stage == stage)} for stage in OPEN_STAGES],
         "months": won_by_month(rows, today),
         "funnel": funnel(rows),
-        "follow_ups": [
-            {**row._mapping, "due": due(row.follow_up_date, today)} for row in connection.execute(waiting)
-        ],
+        "follow_ups": [{**row._mapping, "due": due(row.follow_up_date, today)} for row in connection.execute(waiting)],
         "recent_activity": connection.execute(activity_query().limit(RECENT_SHOWN)).all(),
     }
