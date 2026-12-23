@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This is how to build what `docs/spec.md` describes. Codes such as STG-2 refer to requirements there, and "SC" is a success criterion in `docs/intent.md`.
+This is how to build what `docs/spec.md` describes. Codes such as STG-2 refer to requirements there, and "SC" is a success criterion in `docs/changes/mvp/intent.md`.
 
 **Decide before phase 3:** which mockup in `docs/mockups/` to follow. This plan assumes **A, Overview**, because it matches the layout in the spec. B changes the sidebar and dashboard, and C changes the dashboard and the top of the board. Phases 1 and 2 are the same for all three.
 
@@ -15,7 +15,7 @@ The app doesn't exist yet, so nearly every file is new. Small helper files may b
 | `docs/STATUS.md` | How to install, run, test and reset. Progress after each phase. |
 | `docs/spec.md` | Only if the review changes a default, or the build proves something in it wrong |
 
-`README.md`, `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` and the brand skill stay as they are. `.gitignore` already covers the database, libraries and test output.
+`README.md`, `docs/changes/mvp/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` and the brand skill stay as they are. `.gitignore` already covers the database, libraries and test output.
 
 ### New: project root
 

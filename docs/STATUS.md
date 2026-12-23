@@ -1,6 +1,8 @@
 # Status
 
-The MVP in `docs/intent.md` is built, following `docs/plan.md` and mockup A, Overview. The spec's eight defaults were accepted as written.
+The MVP is built, following the intent and plan in `docs/changes/mvp/` and mockup A, Overview. `docs/spec.md` describes the product as it stands today.
+
+The docs are now organized for future changes: each one gets a folder in `docs/changes/`, and `AGENTS.md` says how they're used.
 
 ## Run it
 
@@ -51,5 +53,5 @@ From the review against `docs/REVIEW.md`. All six are fixed, and all but the las
 
 ## Still to do
 
-- **Someone needs to use the app end to end by hand** (success criterion 8), with the browser's console open.
+- **Someone needs to use the app end to end by hand** (success criterion 8 in `docs/changes/mvp/intent.md`), with the browser's console open.
 - `npm run dev`, `npm test` and `npm run seed` haven't been tried on Mac or Linux.
