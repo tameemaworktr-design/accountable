@@ -35,8 +35,15 @@ Hooks run the checks without being asked:
 - **Before each commit**, lefthook formats the staged files, then runs lint, types and gitleaks. The rules are in `lefthook.yml`, and any npm command that runs `scripts/setup.mjs`, such as `npm run check`, sets it up
 - **When Claude Code finishes a turn**, it runs `npm run check:quick`. A failure goes back to Claude to fix, once
 - **When Claude Code tries to change `.env`**, it is blocked. In shell commands this catches the usual ways to write a file, and not every one
+- **When the reviewer subagent runs a shell command**, it is blocked unless it's on a list of commands that only read. Commands that would read `.env` are blocked too
+- **When the ui-check subagent uses the browser**, it is blocked from opening other sites, saving files outside `.playwright-mcp/`, and running scripts that change the page. The script check catches the usual ways, and not every one. It can't tell whether a click saves or deletes something
 
-The Claude Code hooks are in `.claude/hooks/`, and `.claude/settings.json` turns them on.
+The Claude Code hooks are in `.claude/hooks/`. `.claude/settings.json` turns them on, apart from the two for subagents, which are set in each subagent's own file.
+
+Claude Code has two subagents, in `.claude/agents/`, both on Sonnet:
+
+- **reviewer** reviews a branch or commit against `docs/REVIEW.md` and changes nothing
+- **ui-check** checks the running app in the browser against the brand skill and `docs/spec.md`. Its screenshots go in `.playwright-mcp/`, which Git ignores
 
 GitHub Actions runs `npm run check` on every push to any branch, after a gitleaks check of its own that stops the run at the first secret. If the end-to-end tests fail, the run keeps the Playwright report for download. The workflow is `.github/workflows/ci.yml`. Its gitleaks version and checksum are fixed there, so update them together.
 

@@ -18,6 +18,10 @@ From the review against `docs/REVIEW.md`:
 - **Nit, open:** in dark mode, the fill under the Revenue won line is almost invisible.
 - **Nit, open:** `docs/spec.md` says `theme.css` is the only place a color is set, but the message text and some components use a fixed white.
 
+## Subagents
+
+Added on the `subagents` branch: `reviewer` and `ui-check`, described in `docs/TECH_STACK.md`. The product itself is unchanged. The hooks that limit what each one can do were tested on their own. Neither subagent has been tried on real work yet.
+
 ## Run it
 
 Install these first:
