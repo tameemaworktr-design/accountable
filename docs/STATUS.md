@@ -12,6 +12,12 @@ Built on the `dark-mode` branch, following `docs/changes/dark-mode/`. The button
 - **Dark mode was checked** from the same set of pictures, and a browser test measures the contrast of the text on every screen and in the deal form.
 - **Already there, not fixed:** in light mode, the count in the pipeline's Negotiation heading is 4.02:1, and the example text in empty form fields is also below the 4.5:1 rule. Both are fixed in dark mode only, because this change had to leave light mode as it was.
 
+From the review against `docs/REVIEW.md`:
+
+- **Important, open:** in dark mode, keyboard focus on a pop-up message can't be seen, because the message library draws its own see-through black ring in place of the app's. On the Undo button the ring is weak in both modes, and has been since the MVP. No test looks at focus on messages, so the fix needs one, in both modes.
+- **Nit, open:** in dark mode, the fill under the Revenue won line is almost invisible.
+- **Nit, open:** `docs/spec.md` says `theme.css` is the only place a color is set, but the message text and some components use a fixed white.
+
 ## Run it
 
 Install these first:
