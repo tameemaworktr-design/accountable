@@ -5,7 +5,8 @@ docs/
 *.md
 
 # Settings that belong to coding agents
-.claude/
+.claude/*
+!.claude/hooks/
 .mcp.json
 
 package-lock.json

@@ -37,6 +37,8 @@ All seven phases of the plan are built.
 
 `npm run check` was added after the MVP, and everything it found is fixed. Frontend unit tests went from under half of the code to over 90%, and the backend was already at 99%. The tools and rules are in `docs/TECH_STACK.md`.
 
+Hooks now run most of these checks before each commit and when Claude Code finishes a turn. `docs/TECH_STACK.md` describes them.
+
 ## Checked in phase 7
 
 On Windows, in Chrome, driven by a script and checked from screenshots:

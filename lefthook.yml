@@ -1,0 +1,25 @@
+# Runs before each commit. The tests are left to `npm run check`, so that this stays quick.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff
+            glob: "backend/**/*.py"
+            run: uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run check:lint
+          - name: types
+            run: npm run check:types
+          - name: secrets
+            run: gitleaks git --pre-commit --staged --redact --no-banner --verbose

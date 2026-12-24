@@ -30,6 +30,14 @@ The checks use:
 
 `tsc` is TypeScript 7. typescript-eslint doesn't support that yet, so the `typescript` package is Microsoft's TypeScript 6 compatibility package, and `@typescript/native` is TypeScript 7.
 
+Hooks run the checks without being asked:
+
+- **Before each commit**, lefthook formats the staged files, then runs lint, types and gitleaks. The rules are in `lefthook.yml`, and any npm command that runs `scripts/setup.mjs`, such as `npm run check`, sets it up
+- **When Claude Code finishes a turn**, it runs `npm run check:quick`. A failure goes back to Claude to fix, once
+- **When Claude Code tries to change `.env`**, it is blocked. In shell commands this catches the usual ways to write a file, and not every one
+
+The Claude Code hooks are in `.claude/hooks/`, and `.claude/settings.json` turns them on.
+
 Testing will cover:
 
 1. Unit tests for the frontend, using Vitest

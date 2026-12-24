@@ -15,6 +15,7 @@ export default defineConfig([
     "test-results/",
     "playwright-report/",
     ".venv/",
+    ".claude/worktrees/",
   ]),
   js.configs.recommended,
   { rules: { complexity: ["error", 15] } },
@@ -24,5 +25,5 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
     languageOptions: { globals: globals.browser },
   },
-  { files: ["scripts/**", "e2e/**", "*.js"], languageOptions: { globals: globals.node } },
+  { files: ["scripts/**", "e2e/**", ".claude/hooks/**", "*.js"], languageOptions: { globals: globals.node } },
 ]);

@@ -76,6 +76,10 @@ installIfChanged("node_modules", ["package.json", "frontend/package.json", "pack
     [npm, "install", "--no-audit", "--no-fund"],
     `The frontend's libraries didn't install. ${offline}`,
   );
+  // A copy downloaded without Git has no commits to check
+  if (existsSync(join(root, ".git"))) {
+    run(process.execPath, ["node_modules/lefthook/bin/index.js", "install"], "The pre-commit hook didn't install.");
+  }
 });
 installIfChanged(".venv", ["pyproject.toml", "uv.lock", ".python-version"], () => {
   console.log("Installing the backend's libraries.");
