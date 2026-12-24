@@ -30,7 +30,7 @@ export function FollowUpCheckbox({ activity }: { activity: Activity }) {
         checked={checked}
         disabled={save.isPending}
         onChange={(event) => mark(event.target.checked)}
-        className="size-5 appearance-none rounded-md border-[1.5px] border-outline bg-white checked:border-green-deep checked:bg-green-deep hover:bg-green-tint checked:hover:bg-green-deep"
+        className="size-5 appearance-none rounded-md border-[1.5px] border-outline bg-surface checked:border-ticked checked:bg-ticked hover:bg-green-tint checked:hover:bg-ticked"
       />
       {checked && (
         <Check

@@ -28,7 +28,7 @@ export function ContactFilter({
           aria-pressed={chosen === value}
           onClick={() => onChoose(value)}
           className={`flex items-center gap-2 rounded-[9px] px-3 py-1.5 font-medium ${
-            chosen === value ? "bg-white shadow-soft" : "text-quiet hover:text-midnight"
+            chosen === value ? "bg-surface shadow-soft" : "text-quiet hover:text-ink"
           }`}
         >
           {name}

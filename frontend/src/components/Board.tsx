@@ -209,7 +209,7 @@ export function Board({
       </div>
       <DragOverlay dropAnimation={null}>
         {held && (
-          <div className="rotate-1 cursor-grabbing rounded-xl bg-white shadow-lifted">
+          <div className="rotate-1 cursor-grabbing rounded-xl bg-raised shadow-lifted">
             <CardBody deal={held} today={today} />
           </div>
         )}
@@ -261,7 +261,7 @@ function Column({
         type="button"
         aria-label={`Add deal to ${stage}`}
         onClick={() => onAdd(stage)}
-        className="mt-1 flex items-center justify-center gap-1.5 rounded-[10px] p-2 font-medium hover:bg-midnight/8"
+        className="mt-1 flex items-center justify-center gap-1.5 rounded-[10px] p-2 font-medium hover:bg-ink/8"
       >
         <Plus size={16} aria-hidden />
         Add deal
@@ -282,7 +282,7 @@ function Card({ deal, today }: { deal: Deal; today: string }) {
         {...attributes}
         {...listeners}
         aria-label={deal.name}
-        className={`cursor-grab rounded-xl focus-visible:-outline-offset-2 ${isDragging ? "bg-midnight/13 *:invisible" : "bg-white shadow-soft"}`}
+        className={`cursor-grab rounded-xl focus-visible:-outline-offset-2 ${isDragging ? "bg-ink/13 *:invisible" : "bg-surface shadow-soft"}`}
       >
         <CardBody deal={deal} today={today} />
       </div>

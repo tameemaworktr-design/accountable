@@ -8,9 +8,9 @@ import { STAGE_STYLE, type Stage } from "../lib/stages";
 
 const BUTTONS = {
   main: "bg-green text-midnight font-semibold hover:bg-green-hover",
-  plain: "bg-white text-midnight font-medium shadow-soft hover:bg-hover",
-  quiet: "text-midnight font-medium hover:bg-midnight/8",
-  danger: "bg-raspberry-deep text-white font-semibold hover:bg-[#9e1f3e]",
+  plain: "bg-raised text-ink font-medium shadow-soft hover:bg-hover",
+  quiet: "text-ink font-medium hover:bg-ink/8",
+  danger: "bg-danger text-white font-semibold hover:bg-danger-hover",
 };
 
 export function Button({
@@ -33,13 +33,13 @@ export function IconButton({ label, className = "", ...rest }: ComponentProps<"b
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex size-8 items-center justify-center rounded-lg text-quiet hover:bg-midnight/8 hover:text-midnight ${className}`}
+      className={`inline-flex size-8 items-center justify-center rounded-lg text-quiet hover:bg-ink/8 hover:text-ink ${className}`}
       {...rest}
     />
   );
 }
 
-const linkStyle = "rounded break-words text-cerulean-deep hover:underline";
+const linkStyle = "rounded break-words text-link hover:underline";
 export const TextLink = ({ className = "", ...rest }: ComponentProps<typeof Link>) => (
   <Link className={`${linkStyle} ${className}`} {...rest} />
 );
@@ -77,18 +77,18 @@ export const ACTIVITY_NAME = { note: "Note", call: "Call", email: "Email", stage
 export const ActivityLabel = ({ type }: { type: Activity["type"] }) => (
   <span
     className={`inline-block min-w-13 rounded-md px-2 py-px text-center text-small font-medium ${
-      type === "stage_change" ? "bg-green-tint text-green-deep" : "bg-[#e9eff0]"
+      type === "stage_change" ? "bg-green-tint text-green-deep" : "bg-badge"
     }`}
   >
     {ACTIVITY_NAME[type]}
   </span>
 );
 
-export const Count = ({ children, className = "bg-[#e9eff0]" }: { children: ReactNode; className?: string }) => (
+export const Count = ({ children, className = "bg-badge" }: { children: ReactNode; className?: string }) => (
   <span className={`figure rounded-md px-[7px] py-px text-small font-semibold ${className}`}>{children}</span>
 );
 
-/** A white panel with a heading, and room for a button beside it. */
+/** A panel with a heading, and room for a button beside it. */
 export function Panel({
   title,
   note,

@@ -24,7 +24,7 @@ export function ChartPanel({
         <Button
           look="quiet"
           aria-label={`View ${title} as ${asTable ? "chart" : "table"}`}
-          className="-mt-1 -mr-2 px-2! py-1! text-small text-cerulean-deep!"
+          className="-mt-1 -mr-2 px-2! py-1! text-small text-link!"
           onClick={() => setAsTable(!asTable)}
         >
           View as {asTable ? "chart" : "table"}
@@ -73,7 +73,7 @@ export function ChartPanel({
 
 /** The exact figure for whatever is pointed at, or reached with the arrow keys. */
 export const Tip = ({ value, label }: { value: string; label: string }) => (
-  <div className="rounded-[10px] bg-white px-3 py-2 shadow-lifted">
+  <div className="rounded-[10px] bg-raised px-3 py-2 shadow-lifted">
     <p className="figure font-semibold">{value}</p>
     <p className="text-small text-quiet">{label}</p>
   </div>

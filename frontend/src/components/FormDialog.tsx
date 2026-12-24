@@ -73,7 +73,7 @@ export function FormDialog<T extends FieldValues>({
 }
 
 const control =
-  "w-full rounded-[10px] border border-outline bg-white px-3 py-2 aria-invalid:border-raspberry-deep disabled:bg-page disabled:text-quiet";
+  "w-full rounded-[10px] border border-outline bg-surface px-3 py-2 aria-invalid:border-error disabled:bg-page disabled:text-quiet";
 
 interface FieldProps {
   label: string;
@@ -113,7 +113,7 @@ function Field({
         "aria-required": required || undefined,
       })}
       {(error || hint) && (
-        <p id={described} className={`mt-1 text-small ${error ? "font-medium text-raspberry-deep" : "text-quiet"}`}>
+        <p id={described} className={`mt-1 text-small ${error ? "font-medium text-error" : "text-quiet"}`}>
           {error ?? hint}
         </p>
       )}

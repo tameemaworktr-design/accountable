@@ -241,9 +241,9 @@ Labels swap to a dark tint with a lightened version of the color. All of these t
 
 **What stays Midnight:** the sidebar, the dashboard's lead panel, the Won stage and the pop-up messages, all with the same text colors as in light mode.
 
-**Stages:** the column headings keep their light mode colors, apart from Lost, which is `#2B3F47` with Sea Mist text. Stage and status labels use the table above.
+**Stages:** the column headings keep their light mode colors, apart from Lost, which is `#2B3F47` with Sea Mist text. The counts in the Negotiation and Lost headings sit on a darker patch. Stage and status labels use the table above.
 
-**Things that float:** a soft shadow doesn't show on black. Dialogs sit on a Midnight backdrop, and chart hover boxes and a dragged card are Midnight, so their edges can be seen.
+**Things that float:** a soft shadow doesn't show on black. Dialogs sit on a Midnight backdrop, and chart hover boxes, a dragged card and plain buttons are Midnight. Dialogs, hover boxes and a dragged card also have a soft Midnight glow, so their edges can be seen.
 
 ### Type
 

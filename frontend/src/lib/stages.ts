@@ -15,19 +15,19 @@ export const USUAL_PROBABILITY: Record<Stage, number> = {
 
 export const closeDateLabel = (stage: Stage) => (isOpen(stage) ? "Expected close" : "Closed");
 
-/** The brand's colors in its order, with labels in a pale tint and a darkened text color. */
+/** The brand's colors in its order, with labels in a tint of the same color. */
 export const STAGE_STYLE: Record<Stage, { solid: string; label: string; count: string }> = {
   New: { solid: "bg-green text-midnight", label: "bg-green-tint text-green-deep", count: "bg-white/50" },
   Qualified: { solid: "bg-marigold text-midnight", label: "bg-marigold-tint text-marigold-deep", count: "bg-white/50" },
   Proposal: { solid: "bg-coral text-midnight", label: "bg-coral-tint text-coral-deep", count: "bg-white/50" },
   // White is too faint on plain Cerulean at this size, so solid areas with text use the darker step
   Negotiation: {
-    solid: "bg-cerulean-deep text-white",
+    solid: "bg-negotiation text-white",
     label: "bg-cerulean-tint text-cerulean-deep",
-    count: "bg-white/20",
+    count: "bg-negotiation-count",
   },
   Won: { solid: "bg-midnight text-white", label: "bg-midnight text-white", count: "bg-white/20" },
-  Lost: { solid: "bg-lost text-midnight", label: "bg-lost text-midnight", count: "bg-white/70" },
+  Lost: { solid: "bg-lost text-ink", label: "bg-lost text-ink", count: "bg-lost-count" },
 };
 
 export const STAGE_FILL = {

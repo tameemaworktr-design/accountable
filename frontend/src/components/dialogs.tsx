@@ -3,9 +3,9 @@ import { AlertDialog, Dialog } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { Button, IconButton } from "./ui";
 
-const overlay = "arrive fixed inset-0 z-30 bg-midnight/45";
+const overlay = "arrive fixed inset-0 z-30 bg-backdrop";
 const box =
-  "arrive fixed top-1/2 left-1/2 z-40 max-h-[calc(100vh-48px)] w-[calc(100vw-48px)] -translate-1/2 overflow-y-auto rounded-[18px] bg-white p-7 shadow-lifted focus:outline-none";
+  "arrive fixed top-1/2 left-1/2 z-40 max-h-[calc(100vh-48px)] w-[calc(100vw-48px)] -translate-1/2 overflow-y-auto rounded-[18px] bg-surface p-7 shadow-lifted focus:outline-none";
 
 /** These dialogs open without a Radix trigger, so they remember what to give focus back to. */
 function useReturnFocus() {

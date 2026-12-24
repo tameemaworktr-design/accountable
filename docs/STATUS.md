@@ -4,6 +4,14 @@ The MVP is built, following the intent and plan in `docs/changes/mvp/` and mocku
 
 The docs are now organized for future changes: each one gets a folder in `docs/changes/`, and `AGENTS.md` says how they're used.
 
+## Dark mode
+
+Built on the `dark-mode` branch, following `docs/changes/dark-mode/`. The button at the top of the sidebar switches it, and the browser remembers the choice. Screenshots of both modes are in the same folder.
+
+- **Light mode is unchanged.** Pictures of 23 screens and states, at 1280 and 1440 px, were compared before and after. Only the new button differs.
+- **Dark mode was checked** from the same set of pictures, and a browser test measures the contrast of the text on every screen and in the deal form.
+- **Already there, not fixed:** in light mode, the count in the pipeline's Negotiation heading is 4.02:1, and the example text in empty form fields is also below the 4.5:1 rule. Both are fixed in dark mode only, because this change had to leave light mode as it was.
+
 ## Run it
 
 Install these first:

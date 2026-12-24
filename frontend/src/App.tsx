@@ -47,8 +47,14 @@ export function App() {
         position="bottom-center"
         toastOptions={{
           duration: 6000,
-          style: { background: "#073b4c", color: "#fff", border: "none", borderRadius: 12, font: "inherit" },
-          actionButtonStyle: { background: "#06d6a0", color: "#073b4c", fontWeight: 600 },
+          style: {
+            background: "var(--color-midnight)",
+            color: "white",
+            border: "none",
+            borderRadius: 12,
+            font: "inherit",
+          },
+          actionButtonStyle: { background: "var(--color-green)", color: "var(--color-midnight)", fontWeight: 600 },
         }}
       />
     </QueryClientProvider>

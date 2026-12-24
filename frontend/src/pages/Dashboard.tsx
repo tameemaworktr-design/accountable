@@ -56,7 +56,7 @@ function FollowUps({ followUps }: { followUps: FollowUp[] }) {
     {
       name: "Overdue",
       items: followUps.filter(({ due }) => due === "overdue"),
-      color: "text-raspberry-deep",
+      color: "text-error",
       badge: "bg-raspberry-tint",
     },
     { name: "Upcoming", items: followUps.filter(({ due }) => due !== "overdue"), color: "", badge: undefined },

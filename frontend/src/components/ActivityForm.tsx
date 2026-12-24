@@ -75,7 +75,7 @@ export function ActivityForm({ activity, of, onClose }: { activity?: Activity; o
       />
       {followUp && (
         <label className="flex items-center gap-2.5 self-end pb-2">
-          <input type="checkbox" className="size-5 accent-green-deep" {...form.register("done")} />
+          <input type="checkbox" className="size-5 accent-ticked" {...form.register("done")} />
           Follow-up is done
         </label>
       )}

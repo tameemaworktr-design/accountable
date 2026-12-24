@@ -25,5 +25,6 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
     languageOptions: { globals: globals.browser },
   },
+  { files: ["frontend/public/**"], languageOptions: { globals: globals.browser } },
   { files: ["scripts/**", "e2e/**", ".claude/hooks/**", "*.js"], languageOptions: { globals: globals.node } },
 ]);

@@ -39,7 +39,7 @@ export const SalesFunnel = ({ steps }: { steps: FunnelStep[] }) => (
               nameKey="stage"
               lastShapeType="rectangle"
               fill="var(--color-cerulean)"
-              stroke="white"
+              stroke="var(--color-surface)"
               strokeWidth={4}
               isAnimationActive={false}
             />

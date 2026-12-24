@@ -5,7 +5,7 @@ import { count, money, shortMoney } from "../../lib/format";
 import { AXIS, CHART_SIZE, ChartPanel, Tip } from "./ChartPanel";
 
 const LABEL = {
-  fill: "var(--color-midnight)",
+  fill: "var(--color-ink)",
   fontFamily: "var(--font-mono)",
   fontSize: 13,
   fontWeight: 600,
@@ -21,7 +21,7 @@ function currentPoint(months: MonthWon[]) {
     // The label goes on whichever side of the point the line isn't
     return (
       <g key={index}>
-        <circle cx={cx} cy={cy} r={6} fill="var(--color-cerulean)" stroke="white" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={6} fill="var(--color-cerulean)" stroke="var(--color-surface)" strokeWidth={2} />
         <text x={cx + 18} y={falling && cy < 170 ? cy + 26 : cy - 14} textAnchor="end" style={LABEL}>
           {money(months[last]!.value)}
         </text>
@@ -56,7 +56,7 @@ export const RevenueWon = ({ months }: { months: MonthWon[] }) => (
       />
       <Tooltip
         isAnimationActive={false}
-        cursor={{ stroke: "#a9bcc3" }}
+        cursor={{ stroke: "var(--color-pointer)" }}
         content={({ active, payload }) => {
           const month = payload?.[0]?.payload as MonthWon | undefined;
           return active && month ? <Tip value={money(month.value)} label={showMonthYear(month.month)} /> : null;
@@ -75,7 +75,7 @@ export const RevenueWon = ({ months }: { months: MonthWon[] }) => (
         stroke="var(--color-cerulean)"
         strokeWidth={2.5}
         dot={currentPoint(months)}
-        activeDot={{ r: 5, fill: "var(--color-cerulean)", stroke: "white", strokeWidth: 2 }}
+        activeDot={{ r: 5, fill: "var(--color-cerulean)", stroke: "var(--color-surface)", strokeWidth: 2 }}
         isAnimationActive={false}
       />
     </ComposedChart>
@@ -100,7 +100,7 @@ export const DealsWon = ({ months }: { months: MonthWon[] }) => (
       <YAxis hide domain={[0, (most: number) => Math.max(most, 1)]} />
       <Tooltip
         isAnimationActive={false}
-        cursor={{ fill: "var(--color-hover)" }}
+        cursor={{ fill: "var(--color-hover)", stroke: "var(--color-pointer-edge)" }}
         content={({ active, payload }) => {
           const month = payload?.[0]?.payload as MonthWon | undefined;
           return active && month ? <Tip value={count(month.count, "deal")} label={showMonthYear(month.month)} /> : null;

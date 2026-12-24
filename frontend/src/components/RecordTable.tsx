@@ -78,7 +78,7 @@ export function RecordTable<K extends Kind>({
             placeholder="Search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="w-full rounded-[10px] border border-outline bg-white py-2 pr-3 pl-9 placeholder:text-quiet"
+            className="w-full rounded-[10px] border border-outline bg-surface py-2 pr-3 pl-9 placeholder:text-quiet"
           />
         </label>
         {filter}
@@ -112,24 +112,24 @@ export function RecordTable<K extends Kind>({
                       scope="col"
                       style={{ width }}
                       aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : undefined}
-                      className={`sticky top-0 z-10 bg-white px-1 pt-3 pb-2 first:rounded-tl-[18px] ${numeric ? "text-right" : "text-left"}`}
+                      className={`sticky top-0 z-10 bg-surface px-1 pt-3 pb-2 first:rounded-tl-[18px] ${numeric ? "text-right" : "text-left"}`}
                     >
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className={`group inline-flex items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap text-small font-semibold text-quiet hover:bg-hover hover:text-midnight ${numeric ? "flex-row-reverse" : ""}`}
+                        className={`group inline-flex items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap text-small font-semibold text-quiet hover:bg-hover hover:text-ink ${numeric ? "flex-row-reverse" : ""}`}
                       >
                         {allColumns[i]!.header}
                         <Arrow
                           size={14}
                           aria-hidden
-                          className={`shrink-0 ${direction ? "text-midnight" : "opacity-0 group-hover:opacity-50"}`}
+                          className={`shrink-0 ${direction ? "text-ink" : "opacity-0 group-hover:opacity-50"}`}
                         />
                       </button>
                     </th>
                   );
                 })}
-                <th scope="col" className="sticky top-0 z-10 w-[88px] rounded-tr-[18px] bg-white">
+                <th scope="col" className="sticky top-0 z-10 w-[88px] rounded-tr-[18px] bg-surface">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
