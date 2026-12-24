@@ -36,7 +36,8 @@ Links between records are optional, so a deal can be added before its organizati
 - Starting with an empty database. Sample records can be deleted by hand.
 - Sign-in, user accounts, several users, or a record of who did what
 - Use from any computer other than the one it runs on
-- Dark mode, or a layout for phones
+- A layout for phones
+- Following the computer's own dark mode setting
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -159,10 +160,18 @@ In the funnel, an open deal counts up to its current stage and a won deal counts
 - **DATA-4** The data is the same each time apart from the dates, and follows the rules above. For example, a won deal's main contact is a customer, and timelines match each deal's stage.
 - **DATA-5** Dates are set relative to the day the data is created, so after a few weeks many deals and follow-ups look late. Run `npm run seed` before a demonstration.
 
+### Light and dark mode
+
+- **MODE-1** The app has a light and a dark mode. It starts in light mode, whatever the computer's own setting is.
+- **MODE-2** A small icon button at the top of the sidebar, beside the name "Accountable", switches the mode on every page. It has no visible label, so it has a name for screen readers.
+- **MODE-3** The switch happens straight away, without a reload, and keeps the page and anything typed as they are.
+- **MODE-4** The choice is remembered in the browser. It survives a refresh, a restart and `npm run seed`, and each browser keeps its own. A page opens in the remembered mode, with no flash of the other one.
+- **MODE-5** Everything on the screen follows the mode, including charts, dialogs, form controls and messages.
+
 ### Quality
 
-- **QUAL-1** Designed for 1280 to 1920 px wide screens, in light mode. At 1280 px the page itself doesn't scroll sideways, even with very long names, though the board may scroll inside its own area.
-- **QUAL-2** Everything works by keyboard with a visible focus ring. A dialog starts on its first field and gives focus back when it closes. Text contrast is at least 4.5:1. Color is never the only sign of a state.
+- **QUAL-1** Designed for 1280 to 1920 px wide screens, in light and dark mode. At 1280 px the page itself doesn't scroll sideways, even with very long names, though the board may scroll inside its own area.
+- **QUAL-2** Everything works by keyboard with a visible focus ring. A dialog starts on its first field and gives focus back when it closes. Text contrast is at least 4.5:1 in both modes. Color is never the only sign of a state.
 - **QUAL-3** Every screen has a loading, empty and error state. The error state has a "Try again" button.
 - **QUAL-4** No errors or warnings in the browser console.
 - **QUAL-5** A missing record or unknown address shows a page that says so, with a link back.
@@ -171,13 +180,15 @@ In the funnel, an open deal counts up to its current stage and a won deal counts
 
 ### Overall
 
-A Midnight sidebar holds the name "Accountable" and the five sections, with the current one in Sea Green. Content sits in white rounded panels on the `#F0F4F5` page. Panels have no outline and no edge borders. Spacing and a very soft shadow separate them. There are no gradients.
+A Midnight sidebar holds the name "Accountable", the light and dark mode button and the five sections, with the current one in Sea Green. Content sits in white rounded panels on the `#F0F4F5` page. Panels have no outline and no edge borders. Spacing and a very soft shadow separate them. There are no gradients.
+
+Dark mode keeps the same layout, type and spacing, with black panels on a `#04232E` page.
 
 The dashboard gets the boldest treatment. The other screens stay quiet so the records are easy to read.
 
 ### Color
 
-The colors are theme values in `frontend/src/theme.css`.
+The colors of both modes are theme values in `frontend/src/theme.css`, the only place a color is set. This section gives the light mode colors, then what changes in dark mode.
 
 | Use | Color |
 |---|---|
@@ -203,6 +214,36 @@ White on the brand's Cerulean (3.96:1) and Raspberry (3.62:1) is too faint for s
 **Contact status:** lead is Marigold, qualified is Cerulean, customer is Green.
 
 **Late and overdue:** Raspberry, always with the word. Raspberry isn't used for anything decorative. "Due today" is Marigold.
+
+#### Dark mode
+
+| Use | Color |
+|---|---|
+| Page | `#04232E` |
+| Panels, cards and dialogs | Black `#000000` |
+| Main button | Sea Green `#06D6A0`, Midnight text, as in light mode |
+| Text | Sea Mist `#CDD8DB`, quieter text `#9DB2BA` |
+| Links | `#5CC0E0` |
+| Input outlines | `#6F8B96`, as in light mode |
+| Delete button | Dark Raspberry `#B8274B`, white text, as in light mode |
+| Errors | `#FF8FA8` |
+| Focus ring | 2 px Sea Mist everywhere |
+
+Labels swap to a dark tint with a lightened version of the color. All of these text pairs were calculated at 5.4:1 or better, on black, the page and Midnight where they are used:
+
+| Label | Text | Background |
+|---|---|---|
+| Green | `#5FE8C4` | `#04392F` |
+| Marigold | `#FFD27A` | `#3D2C05` |
+| Coral | `#FBB199` | `#42200F` |
+| Cerulean | `#7CCCE6` | `#0A3442` |
+| Raspberry | `#FF9DB3` | `#47121F` |
+
+**What stays Midnight:** the sidebar, the dashboard's lead panel, the Won stage and the pop-up messages, all with the same text colors as in light mode.
+
+**Stages:** the column headings keep their light mode colors, apart from Lost, which is `#2B3F47` with Sea Mist text. Stage and status labels use the table above.
+
+**Things that float:** a soft shadow doesn't show on black. Dialogs sit on a Midnight backdrop, and chart hover boxes and a dragged card are Midnight, so their edges can be seen.
 
 ### Type
 
@@ -238,14 +279,14 @@ Money is written `$48,000` in tables and cards. A label near each total or chart
 +----------+-----------------------------------------------------------+
 ```
 
-- **Lead panel:** the one dark panel on the page. Expected revenue is the largest number in the app, at 56 px. Below it, one bar shows open pipeline value split by stage in the stage colors, with small gaps. The name, value and expected revenue of each stage sit underneath. Choosing a stage opens the pipeline board.
+- **Lead panel:** the one dark panel on the page in light mode, and the one Midnight panel in dark mode. Expected revenue is the largest number in the app, at 56 px. Below it, one bar shows open pipeline value split by stage in the stage colors, with small gaps. The name, value and expected revenue of each stage sit underneath. Choosing a stage opens the pipeline board.
 - **Revenue won:** line chart in Cerulean with a pale fill below it, covering 12 months including the current one, whose point is labelled.
 - **Deals won:** bar chart, the same 12 months, Sea Green, with the number above each bar. It is separate from revenue because dollars and counts need different scales.
 - **Sales funnel:** New, Qualified, Proposal, Negotiation and Won in a single Cerulean hue. Each step is labelled with its value and its percentage of the first step.
 - **Follow-ups:** in two groups, overdue and upcoming, each with a count and oldest first. Each follow-up has a "Done" checkbox, description, linked record and date. All of them are listed, and the panel scrolls.
 - **Recent activity:** the 10 latest entries, including stage changes.
 
-Charts show exact figures on hover. The line and bar charts also show them with the arrow keys, and the funnel's are always written beside it. Each chart has a "View as table" button. Charts and numbers don't animate on load. Pages and dialogs have one short fade, which is skipped when the computer asks for reduced motion.
+Charts show exact figures on hover. The line and bar charts also show them with the arrow keys, and the funnel's are always written beside it. Each chart has a "View as table" button. In dark mode the lines, bars and funnel keep their colors, and the axis text, grid lines and gaps between funnel steps change to suit black. Charts and numbers don't animate on load. Pages and dialogs have one short fade, which is skipped when the computer asks for reduced motion.
 
 ### Other screens
 
@@ -339,5 +380,5 @@ All under `/api`, in JSON.
 
 - **Backend (pytest):** every STG and deletion rule, card order, dashboard formulas against a small hand-worked set, dates around today and month ends, reset, and that a restart doesn't refill an emptied database.
 - **Frontend (Vitest):** search and filter, money and date formats, column totals after a move, timelines, and form behavior.
-- **Browser (Playwright in Chrome):** each section and the main actions in it, including dragging within and between columns, the keyboard, a refresh and a restart, and failed saves. Every test fails on a console error or warning, or a request to another computer. One run uses 500 of each record and checks each screen's load time.
-- **By hand:** passing tests isn't enough to call a change done. Use what changed in a real browser, and look at the screens at 1280 and 1440 px.
+- **Browser (Playwright in Chrome):** each section and the main actions in it, including dragging within and between columns, the keyboard, a refresh and a restart, failed saves, and switching to dark mode and finding it still on after a reload. Every test fails on a console error or warning, or a request to another computer. One run uses 500 of each record and checks each screen's load time.
+- **By hand:** passing tests isn't enough to call a change done. Use what changed in a real browser, and look at the screens at 1280 and 1440 px, in both modes.
