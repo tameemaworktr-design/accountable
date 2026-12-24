@@ -45,7 +45,7 @@ Claude Code has two subagents, in `.claude/agents/`, both on Sonnet:
 - **reviewer** reviews a branch or commit against `docs/REVIEW.md` and changes nothing
 - **ui-check** checks the running app in the browser against the brand skill and `docs/spec.md`. Its screenshots go in `.playwright-mcp/`, which Git ignores
 
-GitHub Actions runs `npm run check` on every push to any branch, after a gitleaks check of its own that stops the run at the first secret. If the end-to-end tests fail, the run keeps the Playwright report for download. The workflow is `.github/workflows/ci.yml`. Its gitleaks version and checksum are fixed there, so update them together.
+GitHub Actions runs `npm run check:quick` on every push to any branch, after a gitleaks check of its own that stops the run at the first secret. It leaves out the end-to-end tests, so run `npm run check` locally for those. The workflow is `.github/workflows/ci.yml`. Its gitleaks version and checksum are fixed there, so update them together.
 
 Testing will cover:
 

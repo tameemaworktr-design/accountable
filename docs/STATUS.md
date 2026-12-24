@@ -57,7 +57,7 @@ All seven phases of the plan are built.
 
 Hooks now run most of these checks before each commit and when Claude Code finishes a turn. `docs/TECH_STACK.md` describes them.
 
-`.github/workflows/ci.yml` runs all of them on GitHub after every push. It passes there, on Linux, and a fake key pushed on a throwaway branch made it fail.
+`.github/workflows/ci.yml` runs `npm run check:quick` on GitHub after every push, so the end-to-end tests only run locally. Before they were left out, the full set passed there, on Linux, and a fake key pushed on a throwaway branch made it fail.
 
 ## Checked in phase 7
 
