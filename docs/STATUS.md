@@ -13,7 +13,7 @@ Built on the `multi-user` branch, following `docs/changes/multi-user/`. A team c
 - **Still to do by a person:** sign in with a real account through `npm start`, run `npm run check` with `.env` moved away, and set up Render.
 - **Found by ui-check and fixed:** the pipeline page scrolled down into blank space, which it had done since before this change. A test now checks it.
 - **Nit, open:** at 1280 px, the "Probability" heading in the deals table is cut off by a letter. It was there before.
-- **Nit, open:** in dark mode, sign-in fields filled in by the browser take the browser's own grey-blue.
+- **Found by ui-check and fixed:** sign-in fields filled in by the browser took the browser's own color, and a long list of search results had square corners on one side.
 - **Already there, not fixed:** when a request fails, messages still say "Check that Accountable is still running". That suited an app on your own computer more than one on the web.
 
 ## Dark mode

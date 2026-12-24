@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { CDPSession, Locator, Page } from "@playwright/test";
 import { chooseTheme, expect, openMenu, SIGNED_OUT, test } from "./fixtures";
 
 const LIGHT = { page: "rgb(240, 244, 245)", panel: "rgb(255, 255, 255)" };
@@ -188,6 +188,28 @@ test("all text is easy to read in dark mode", async ({ page }) => {
   await check("the search results");
 });
 
+/** Chrome won't use a saved password in a test, so this puts the email field in the same state. */
+async function fillInAsTheBrowser(devtools: CDPSession) {
+  await devtools.send("DOM.enable");
+  await devtools.send("CSS.enable");
+  const { root } = await devtools.send("DOM.getDocument");
+  const { nodeId } = await devtools.send("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=email]" });
+  await devtools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["autofill"] });
+}
+
+/** The color really on show near the field's right-hand end, as Chrome's own style can't be read from the page. */
+async function colorInside(page: Page, field: Locator): Promise<string> {
+  const picture = (await field.screenshot({ animations: "disabled" })).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas").getContext("2d")!;
+    canvas.drawImage(image, 30 - image.width, -image.height / 2);
+    return `rgb(${[...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(", ")})`;
+  }, picture);
+}
+
 test.describe("signed out", () => {
   test.use({ storageState: SIGNED_OUT });
 
@@ -202,6 +224,25 @@ test.describe("signed out", () => {
       const { checked, faint } = await faintText(page);
       expect(checked, mode).toBeGreaterThan(5);
       expect(faint, mode).toEqual([]);
+    }
+  });
+
+  test("fields the browser fills in keep the app's colors", async ({ page, context }) => {
+    await page.goto("/");
+    const email = page.getByLabel("Email");
+    const devtools = await context.newCDPSession(page);
+    for (const [mode, panel, ink] of [
+      ["light", LIGHT.panel, MIDNIGHT],
+      ["dark", DARK.panel, "rgb(205, 216, 219)"],
+    ] as const) {
+      await page.evaluate((chosen) => localStorage.setItem("accountable-mode", chosen), mode);
+      await page.reload();
+      await email.fill("alex@example.com");
+      await page.getByLabel("Password").focus();
+      await fillInAsTheBrowser(devtools);
+      expect(await email.evaluate((field) => field.matches(":autofill")), mode).toBe(true);
+      expect(await colorInside(page, email), mode).toBe(panel);
+      await expect(email, mode).toHaveCSS("-webkit-text-fill-color", ink);
     }
   });
 });
