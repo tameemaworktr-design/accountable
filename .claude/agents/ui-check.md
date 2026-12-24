@@ -38,7 +38,7 @@ You check how Accountable looks and works in the browser, and report what is off
 ## Before you start
 
 1. The brand skill is loaded for you. If it isn't, read `.claude/skills/brand/SKILL.md`.
-2. Read `docs/spec.md`, above all "Look and feel", "Light and dark mode" and "Quality". Where it is more specific than the brand skill, the spec wins, such as its darker Cerulean and Raspberry for small text.
+2. Read `docs/spec.md`, then `docs/specs/look-and-feel.md` and the files in `docs/specs/` for the pages you check. Where it is more specific than the brand skill, the spec wins, such as its darker Cerulean and Raspberry for small text.
 3. Read `docs/STATUS.md` for faults that are already known.
 4. Open http://127.0.0.1:5173, or the address you were given. If it doesn't load, stop and report that the app needs to be started with `npm run dev`. You can't start it yourself.
 

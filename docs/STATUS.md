@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built, following the intent and plan in `docs/changes/mvp/` and mockup A, Overview. `docs/spec.md` describes the product as it stands today.
+The MVP is built, following the intent and plan in `docs/changes/mvp/` and mockup A, Overview. `docs/spec.md` summarizes the product as it stands today, and the files in `docs/specs/` hold the detail, one per area.
 
 The docs are now organized for future changes: each one gets a folder in `docs/changes/`, and `AGENTS.md` says how they're used.
 
@@ -16,7 +16,7 @@ From the review against `docs/REVIEW.md`:
 
 - **Important, open:** in dark mode, keyboard focus on a pop-up message can't be seen, because the message library draws its own see-through black ring in place of the app's. On the Undo button the ring is weak in both modes, and has been since the MVP. No test looks at focus on messages, so the fix needs one, in both modes.
 - **Nit, open:** in dark mode, the fill under the Revenue won line is almost invisible.
-- **Nit, open:** `docs/spec.md` says `theme.css` is the only place a color is set, but the message text and some components use a fixed white.
+- **Nit, open:** `docs/specs/look-and-feel.md` says `theme.css` is the only place a color is set, but the message text and some components use a fixed white.
 
 ## Subagents
 
