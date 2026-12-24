@@ -11,7 +11,8 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: "list",
+  // On GitHub, also writes the report that a failed run uploads
+  reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "../playwright-report" }]] : "list",
   projects: [
     { name: "app", testIgnore: "speed.spec.ts" },
     // Waits for the others to finish, so they don't slow down what it measures

@@ -39,6 +39,8 @@ All seven phases of the plan are built.
 
 Hooks now run most of these checks before each commit and when Claude Code finishes a turn. `docs/TECH_STACK.md` describes them.
 
+`.github/workflows/ci.yml` runs all of them on GitHub after every push. It hasn't run there yet.
+
 ## Checked in phase 7
 
 On Windows, in Chrome, driven by a script and checked from screenshots:

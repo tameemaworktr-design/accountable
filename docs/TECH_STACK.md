@@ -38,6 +38,8 @@ Hooks run the checks without being asked:
 
 The Claude Code hooks are in `.claude/hooks/`, and `.claude/settings.json` turns them on.
 
+GitHub Actions runs `npm run check` on every push to any branch, after a gitleaks check of its own that stops the run at the first secret. If the end-to-end tests fail, the run keeps the Playwright report for download. The workflow is `.github/workflows/ci.yml`. Its gitleaks version and checksum are fixed there, so update them together.
+
 Testing will cover:
 
 1. Unit tests for the frontend, using Vitest
