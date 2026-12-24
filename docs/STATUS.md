@@ -39,7 +39,7 @@ All seven phases of the plan are built.
 
 Hooks now run most of these checks before each commit and when Claude Code finishes a turn. `docs/TECH_STACK.md` describes them.
 
-`.github/workflows/ci.yml` runs all of them on GitHub after every push. It hasn't run there yet.
+`.github/workflows/ci.yml` runs all of them on GitHub after every push. It passes there, on Linux, and a fake key pushed on a throwaway branch made it fail.
 
 ## Checked in phase 7
 
@@ -65,4 +65,4 @@ From the review against `docs/REVIEW.md`. All six are fixed, and all but the las
 ## Still to do
 
 - **Someone needs to use the app end to end by hand** (success criterion 8 in `docs/changes/mvp/intent.md`), with the browser's console open.
-- `npm run dev`, `npm test` and `npm run seed` haven't been tried on Mac or Linux.
+- `npm run dev` and `npm run seed` haven't been tried by hand on Mac or Linux, and `npm test` hasn't been tried on Mac.

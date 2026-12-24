@@ -17,4 +17,6 @@ When a change alters what the product does, update `docs/spec.md` to match.
 
 Before you call a change done, run `npm run check` and fix what it finds, without weakening a rule. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 Update `docs/STATUS.md` when you finish a piece of work
