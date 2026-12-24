@@ -26,8 +26,8 @@ function PipelineBoard({ saved }: { saved: Deal[] }) {
   const [adding, setAdding] = useState<Stage | null>(null);
   const totals = openTotals(deals);
   return (
-    // Fills the screen below the page's own padding, so each column scrolls by itself
-    <div className="-mb-4 flex h-[calc(100vh-52px)] min-h-[480px] flex-col">
+    // Fills the screen below the top bar and the page's own padding, so each column scrolls by itself
+    <div className="-mb-4 flex h-[calc(100vh-100px)] min-h-[480px] flex-col">
       <PageTitle title="Pipeline">
         <dl aria-label="Open deals" className="flex gap-9 text-right">
           <Total label="Open deals" value={String(totals.count)} />

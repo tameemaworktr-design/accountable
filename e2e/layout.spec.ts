@@ -1,5 +1,5 @@
 import type { Contact, Deal } from "../frontend/src/api/types";
-import { expect, send, test } from "./fixtures";
+import { expect, remove, send, test } from "./fixtures";
 
 test("no page scrolls sideways at 1280 px", async ({ page }) => {
   for (const address of [
@@ -35,7 +35,7 @@ test("long names and large values don't make a page scroll sideways", async ({ p
   });
   const gone = await send<Deal>(app, "POST", "deals", { name: long, contact_id: contact.id });
   await send(app, "POST", "activities", { type: "note", deal_id: gone.id, description: "On a deleted deal" });
-  await fetch(`${app.api}/deals/${gone.id}`, { method: "DELETE" });
+  await remove(app, `deals/${gone.id}`);
 
   for (const address of ["/", "/contacts", "/deals", "/pipeline", `/contacts/${contact.id}`, `/deals/${deal.id}`]) {
     await page.goto(address);
@@ -51,4 +51,14 @@ test("long names and large values don't make a page scroll sideways", async ({ p
   const card = page.getByRole("group", { name: long, exact: true });
   await expect(card).toBeVisible();
   expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the pipeline fits the screen, so only its columns scroll", async ({ page }) => {
+  await page.goto("/pipeline");
+  await expect(page.getByRole("group", { name: "Regional rollout", exact: true })).toBeVisible();
+  const { tall, screen } = await page.evaluate(() => ({
+    tall: document.documentElement.scrollHeight,
+    screen: innerHeight,
+  }));
+  expect(tall).toBeLessThanOrEqual(screen);
 });

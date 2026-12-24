@@ -112,7 +112,7 @@ export function RecordTable<K extends Kind>({
                       scope="col"
                       style={{ width }}
                       aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : undefined}
-                      className={`sticky top-0 z-10 bg-surface px-1 pt-3 pb-2 first:rounded-tl-[18px] ${numeric ? "text-right" : "text-left"}`}
+                      className={`sticky top-16 z-10 bg-surface px-1 pt-3 pb-2 first:rounded-tl-[18px] ${numeric ? "text-right" : "text-left"}`}
                     >
                       <button
                         type="button"
@@ -129,7 +129,7 @@ export function RecordTable<K extends Kind>({
                     </th>
                   );
                 })}
-                <th scope="col" className="sticky top-0 z-10 w-[88px] rounded-tr-[18px] bg-surface">
+                <th scope="col" className="sticky top-16 z-10 w-[88px] rounded-tr-[18px] bg-surface">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>

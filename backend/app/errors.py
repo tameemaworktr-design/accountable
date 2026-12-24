@@ -17,6 +17,14 @@ class NotFound(Exception):
         super().__init__(f"This {kind} no longer exists.")
 
 
+class NotSignedIn(Exception):
+    """There is no token, or it can't be trusted."""
+
+
+class SignInUnavailable(Exception):
+    """The token can't be checked just now, which says nothing about the person."""
+
+
 # Checks in schemas.py that carry their own wording use this type
 OWN_WORDING = "accountable"
 
@@ -60,3 +68,11 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     def missing(_request: Request, error: NotFound):
         return JSONResponse({"message": str(error)}, 404)
+
+    @app.exception_handler(NotSignedIn)
+    def not_signed_in(_request: Request, _error: NotSignedIn):
+        return JSONResponse({"message": "Sign in to continue."}, 401, {"WWW-Authenticate": "Bearer"})
+
+    @app.exception_handler(SignInUnavailable)
+    def sign_in_unavailable(_request: Request, _error: SignInUnavailable):
+        return JSONResponse({"message": "Couldn't check who is signed in. Try again in a moment."}, 503)

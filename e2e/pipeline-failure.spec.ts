@@ -1,4 +1,4 @@
-import { dealNamed, expect, test } from "./fixtures";
+import { dealNamed, expect, remove, test } from "./fixtures";
 
 test("when a save fails, the card and totals go back and a message explains", async ({ page, allowConsole }) => {
   allowConsole(/500/);
@@ -40,7 +40,7 @@ test("when the board has changed in another tab, the message says so", async ({ 
   const from = (await card("Regional rollout").boundingBox())!;
   const to = (await card("Site safety system").boundingBox())!;
   const { id } = await dealNamed(app, "Site safety system");
-  await fetch(`${app.api}/deals/${id}`, { method: "DELETE" });
+  await remove(app, `deals/${id}`);
   await page.mouse.move(from.x + 30, from.y + 40);
   await page.mouse.down();
   await page.mouse.move(to.x + 40, to.y + 20, { steps: 12 });

@@ -62,6 +62,7 @@ export function Timeline({ entries, of }: { entries: Activity[]; of: TimelineOf 
             <div className="min-w-0">
               <p className="break-words whitespace-pre-line">{entry.description}</p>
               <LinkedTo entry={entry} of={of} />
+              <Authors entry={entry} />
               {entry.follow_up_date && (
                 <div className="mt-1.5 flex items-center gap-2 text-small">
                   <FollowUpCheckbox activity={entry} />
@@ -97,6 +98,15 @@ export function Timeline({ entries, of }: { entries: Activity[]; of: TimelineOf 
       {editing && <ActivityForm activity={editing} of={of} onClose={() => setEditing(null)} />}
       {deleting && <DeleteActivity activity={deleting} onClose={() => setDeleting(null)} />}
     </>
+  );
+}
+
+function Authors({ entry: { added_by, changed_by } }: { entry: Activity }) {
+  return (
+    <p className="text-small break-words text-quiet">
+      Added by {added_by}
+      {changed_by !== added_by && `, changed by ${changed_by}`}
+    </p>
   );
 }
 

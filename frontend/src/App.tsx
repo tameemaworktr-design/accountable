@@ -5,6 +5,9 @@ import { RouterProvider } from "react-router/dom";
 import { Toaster } from "sonner";
 import { createQueryClient } from "./api/queries";
 import { Sidebar } from "./components/Sidebar";
+import { SignIn } from "./components/SignIn";
+import { TopBar } from "./components/TopBar";
+import { useSession } from "./lib/session";
 import { Dashboard } from "./pages/Dashboard";
 import { NotFound } from "./pages/NotFound";
 import { Pipeline } from "./pages/Pipeline";
@@ -14,9 +17,12 @@ import { Contacts, Deals, Organizations } from "./pages/tables";
 const Layout = () => (
   <div className="grid min-h-screen grid-cols-[224px_minmax(0,1fr)]">
     <Sidebar />
-    <main className="arrive min-w-0 px-8 pt-7 pb-10">
-      <Outlet />
-    </main>
+    <div className="min-w-0">
+      <TopBar />
+      <main className="arrive px-8 pt-3 pb-10">
+        <Outlet />
+      </main>
+    </div>
     <ScrollRestoration />
   </div>
 );
@@ -39,6 +45,20 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
+  const person = useSession();
+  if (person === undefined) {
+    return (
+      <p role="status" className="p-8 text-quiet">
+        Loading Accountable
+      </p>
+    );
+  }
+  if (person === null) return <SignIn />;
+  // The key gives each person a fresh start, so nobody sees what the last one had loaded
+  return <SignedInApp key={person.id} />;
+}
+
+function SignedInApp() {
   const [client] = useState(createQueryClient);
   return (
     <QueryClientProvider client={client}>

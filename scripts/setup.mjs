@@ -1,5 +1,5 @@
 // Runs before the other commands. Checks Node.js and uv, installs what's missing or out of date,
-// and with --ports checks that nothing else is using the app's ports.
+// and with --ports checks that nothing else is using the app's ports. npm start needs only --ports=backend.
 // Uses only what comes with Node.js, since nothing is installed yet the first time.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -10,8 +10,13 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "127.0.0.1";
+// Given as --ports, or as --ports=backend for only that one
+const wanted = process.argv.find((argument) => argument.startsWith("--ports"));
+const only = wanted?.split("=")[1];
 const PORTS = {
-  backend: Number(process.env.ACCOUNTABLE_BACKEND_PORT ?? 8000),
+  "sign-in": Number(process.env.ACCOUNTABLE_AUTH_PORT ?? 8001),
+  // npm start listens where PORT says, as Render does. npm run dev takes no notice of it
+  backend: Number((only && process.env.PORT) || (process.env.ACCOUNTABLE_BACKEND_PORT ?? 8000)),
   frontend: Number(process.env.ACCOUNTABLE_FRONTEND_PORT ?? 5173),
 };
 
@@ -86,8 +91,8 @@ installIfChanged(".venv", ["pyproject.toml", "uv.lock", ".python-version"], () =
   run("uv", ["sync", "--locked"], `The backend's libraries didn't install. ${offline}`);
 });
 
-if (process.argv.includes("--ports")) {
-  for (const [part, port] of Object.entries(PORTS)) {
+if (wanted) {
+  for (const [part, port] of Object.entries(PORTS).filter(([part]) => !only || part === only)) {
     if ((await answers(port)) || !(await canListen(port))) {
       stop(
         `Port ${port} is already in use, and Accountable's ${part} needs it. ` +

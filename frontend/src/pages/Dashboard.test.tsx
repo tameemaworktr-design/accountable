@@ -103,7 +103,7 @@ test("entries link to their deal, or to their contact when they have no deal", a
   ]);
 });
 
-test("recent activity shows what kind each entry is and when it happened", async () => {
+test("recent activity shows what kind each entry is, who added it and when it happened", async () => {
   const now = new Date();
   const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0).toISOString();
   await open({
@@ -113,8 +113,8 @@ test("recent activity shows what kind each entry is and when it happened", async
     ],
   });
   expect(itemsOf("Recent activity").map((item) => item.textContent)).toEqual([
-    "CallEntry 1Priya RamanToday, 0:00",
-    "StageMoved from New to QualifiedPriya RamanToday, 0:00",
+    "CallEntry 1Priya RamanAdded by Alex RiveraToday, 0:00",
+    "StageMoved from New to QualifiedPriya RamanAdded by Alex RiveraToday, 0:00",
   ]);
 });
 

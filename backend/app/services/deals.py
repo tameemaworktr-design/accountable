@@ -2,11 +2,13 @@
 
 from datetime import date
 
-from sqlalchemy import Connection, func, insert, select, update
+from sqlalchemy import Connection, case, func, select, update
 
 from app import clock
+from app.caller import Caller
 from app.errors import FieldError
 from app.services import records
+from app.services.people import author_names
 from app.stages import LOST, NEW, USUAL_PROBABILITY, WON, expected_revenue, is_late, is_open
 from app.tables import STAGE_CHANGE, activities, contacts, deals, organizations
 
@@ -52,26 +54,25 @@ def stage_rules(before, sent: dict, today: date) -> dict:
     return result
 
 
-def _after_stage_change(connection: Connection, deal_id: int, before) -> None:
+def _after_stage_change(connection: Connection, caller: Caller, deal_id: int, before) -> None:
     """Records the change in the timeline, and makes a won deal's main contact a customer."""
     deal = records.find(connection, deals, deal_id)
     if before is not None and before.stage == deal.stage:
         return
     if before is not None:
-        now = clock.now()
-        connection.execute(
-            insert(activities).values(
-                type=STAGE_CHANGE,
-                description=f"Moved from {before.stage} to {deal.stage}",
-                contact_id=deal.contact_id,
-                deal_id=deal.id,
-                happened_at=now,
-                created_at=now,
-                done=False,
-            )
-        )
-    if deal.stage == WON and deal.contact_id is not None:
-        connection.execute(update(contacts).where(contacts.c.id == deal.contact_id).values(status="customer"))
+        entry = {
+            "type": STAGE_CHANGE,
+            "description": f"Moved from {before.stage} to {deal.stage}",
+            "contact_id": deal.contact_id,
+            "deal_id": deal.id,
+            "happened_at": clock.now(),
+            "done": False,
+        }
+        records.add(connection, caller, activities, entry)
+    if deal.stage != WON or deal.contact_id is None:
+        return
+    if records.find(connection, contacts, deal.contact_id).status != "customer":
+        records.edit(connection, caller, contacts, deal.contact_id, {"status": "customer"})
 
 
 def column_ids(connection: Connection, stage: str) -> list[int]:
@@ -80,11 +81,14 @@ def column_ids(connection: Connection, stage: str) -> list[int]:
 
 
 def renumber(connection: Connection, ids: list[int]) -> None:
+    """Sends one statement however many cards shift, as each one can cross a network."""
     rows = connection.execute(select(deals.c.id, deals.c.position).where(deals.c.id.in_(ids)))
     stored = {row.id: row.position for row in rows}
-    for position, deal_id in enumerate(ids):
-        if stored[deal_id] != position:
-            connection.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
+    shifted = {deal_id: position for position, deal_id in enumerate(ids) if stored[deal_id] != position}
+    if shifted:
+        connection.execute(
+            update(deals).where(deals.c.id.in_(shifted)).values(position=case(shifted, value=deals.c.id))
+        )
 
 
 def _place(connection: Connection, deal_id: int, stage: str, before_deal_id: int | None) -> None:
@@ -109,41 +113,43 @@ def _check_links(connection: Connection, values: dict) -> None:
     records.check_link(connection, contacts, "contact_id", values)
 
 
-def add_deal(connection: Connection, sent: dict) -> int:
+def add_deal(connection: Connection, caller: Caller, sent: dict) -> int:
     _check_links(connection, sent)
-    values = stage_rules(None, sent, clock.today())
+    values = stage_rules(None, sent, caller.today())
     # Starts past the end of the column, then moves to the top with the rest renumbered
     end = connection.scalar(select(func.count()).where(deals.c.stage == values["stage"]))
-    deal_id = records.add(connection, deals, {**values, "position": end})
+    deal_id = records.add(connection, caller, deals, {**values, "position": end})
     _place_at_top(connection, deal_id, values["stage"])
-    _after_stage_change(connection, deal_id, None)
+    _after_stage_change(connection, caller, deal_id, None)
     return deal_id
 
 
-def edit_deal(connection: Connection, deal_id: int, sent: dict) -> None:
+def edit_deal(connection: Connection, caller: Caller, deal_id: int, sent: dict) -> None:
     before = records.find(connection, deals, deal_id)
     _check_links(connection, sent)
-    values = stage_rules(before, sent, clock.today())
-    records.edit(connection, deals, deal_id, values)
+    values = stage_rules(before, sent, caller.today())
+    records.edit(connection, caller, deals, deal_id, values)
     if values["stage"] != before.stage:
         _place_at_top(connection, deal_id, values["stage"])
         renumber(connection, column_ids(connection, before.stage))
-    _after_stage_change(connection, deal_id, before)
+    _after_stage_change(connection, caller, deal_id, before)
 
 
-def move_deal(connection: Connection, deal_id: int, stage: str, before_deal_id: int | None) -> None:
+def move_deal(connection: Connection, caller: Caller, deal_id: int, stage: str, before_deal_id: int | None) -> None:
     before = records.find(connection, deals, deal_id)
-    records.edit(connection, deals, deal_id, stage_rules(before, {"stage": stage}, clock.today()))
+    values = stage_rules(before, {"stage": stage}, caller.today())
+    records.edit(connection, caller, deals, deal_id, values)
     _place(connection, deal_id, stage, before_deal_id)
     if stage != before.stage:
         renumber(connection, column_ids(connection, before.stage))
-    _after_stage_change(connection, deal_id, before)
+    _after_stage_change(connection, caller, deal_id, before)
 
 
 def deal_query():
     return (
         select(
             deals,
+            *author_names(deals),
             organizations.c.name.label("organization_name"),
             contacts.c.name.label("contact_name"),
         )
@@ -153,18 +159,18 @@ def deal_query():
     )
 
 
-def _with_figures(row) -> dict:
+def _with_figures(row, today: date) -> dict:
     return {
         **row._mapping,
         "expected_revenue": expected_revenue(row.value, row.probability),
-        "late": is_late(row.stage, row.close_date, clock.today()),
+        "late": is_late(row.stage, row.close_date, today),
     }
 
 
-def list_deals(connection: Connection) -> list[dict]:
-    return [_with_figures(row) for row in connection.execute(deal_query())]
+def list_deals(connection: Connection, today: date) -> list[dict]:
+    return [_with_figures(row, today) for row in connection.execute(deal_query())]
 
 
-def open_deal(connection: Connection, deal_id: int) -> dict:
+def open_deal(connection: Connection, deal_id: int, today: date) -> dict:
     records.find(connection, deals, deal_id)
-    return _with_figures(connection.execute(deal_query().where(deals.c.id == deal_id)).one())
+    return _with_figures(connection.execute(deal_query().where(deals.c.id == deal_id)).one(), today)

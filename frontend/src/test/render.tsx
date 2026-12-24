@@ -14,6 +14,8 @@ export interface Sent {
   body: unknown;
 }
 
+const authored = { added_by: "Alex Rivera", changed_by: "Alex Rivera" };
+
 type Answer = { status?: number; body?: unknown };
 
 /** Shows a component with a pretend backend. `answers` maps "GET contacts" to what it returns. */
@@ -40,6 +42,7 @@ export function show(ui: ReactNode, answers: Record<string, Answer> = {}) {
 }
 
 export const organization = (id: number, name: string): Organization => ({
+  ...authored,
   id,
   name,
   website: null,
@@ -51,6 +54,7 @@ export const organization = (id: number, name: string): Organization => ({
 });
 
 export const contact = (id: number, name: string, extra: Partial<Contact> = {}): Contact => ({
+  ...authored,
   id,
   name,
   email: null,
@@ -63,6 +67,7 @@ export const contact = (id: number, name: string, extra: Partial<Contact> = {}):
 });
 
 export const deal = (extra: Partial<Deal> = {}): Deal => ({
+  ...authored,
   id: 7,
   name: "Rollout",
   organization_id: null,
@@ -78,6 +83,7 @@ export const deal = (extra: Partial<Deal> = {}): Deal => ({
 });
 
 export const activity = (id: number, extra: Partial<Activity> = {}): Activity => ({
+  ...authored,
   id,
   type: "note",
   contact_id: 1,

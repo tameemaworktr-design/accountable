@@ -1,6 +1,5 @@
 import { Briefcase, Building2, KanbanSquare, LayoutDashboard, User } from "lucide-react";
 import { Link, NavLink } from "react-router";
-import { ModeToggle } from "./ModeToggle";
 
 const SECTIONS = [
   { to: "/", name: "Dashboard", Icon: LayoutDashboard },
@@ -12,12 +11,9 @@ const SECTIONS = [
 
 export const Sidebar = () => (
   <aside className="on-dark sticky top-0 h-screen bg-midnight px-4 py-7 text-mist">
-    <div className="mb-7 ml-3 flex items-center justify-between">
-      <Link to="/" className="rounded text-[22px] font-bold tracking-[-0.03em] text-white">
-        Accountable
-      </Link>
-      <ModeToggle />
-    </div>
+    <Link to="/" className="mb-7 ml-3 inline-block rounded text-[22px] font-bold tracking-[-0.03em] text-white">
+      Accountable
+    </Link>
     <nav aria-label="Main" className="grid gap-1">
       {SECTIONS.map(({ to, name, Icon }) => (
         <NavLink

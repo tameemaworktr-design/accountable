@@ -1,18 +1,21 @@
 import re
 from collections import Counter
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
 
 from app import clock, seed
+from app.caller import Caller
 from app.db import Database, create_if_missing
 from app.services.dashboard import due, months_to
 from app.stages import OPEN_STAGES, STAGES, USUAL_PROBABILITY, is_late, is_open
-from app.tables import activities, contacts, deals, organizations
+from app.tables import SAMPLE_DATA_ID, activities, contacts, deals, organizations
+from conftest import ALEX
 
 TABLES = (organizations, contacts, deals, activities)
+CALLER = Caller(ALEX, UTC)
 
 
 def everything(database):
@@ -109,6 +112,11 @@ def test_sample_records_obey_the_rules(data):
     assert set(OPEN_STAGES) <= {row.stage for row in data["deals"]}
 
 
+def test_sample_records_are_added_by_sample_data(data):
+    for rows in data.values():
+        assert {(row.added_by_id, row.changed_by_id) for row in rows} == {(SAMPLE_DATA_ID, SAMPLE_DATA_ID)}
+
+
 def test_two_runs_on_the_same_day_match(database, fake_clock):
     before = everything(database)
     fake_clock.set(2026, 12, 22, 23, 59)
@@ -133,14 +141,16 @@ def test_new_records_after_a_reset_never_reuse_an_address(database):
     from app.services import records
 
     with database.write() as connection:
-        first = records.add(connection, organizations, {"name": "Short-lived"})
+        first = records.add(connection, CALLER, organizations, {"name": "Short-lived"})
     seed.reset(database)
     with database.write() as connection:
-        assert records.add(connection, organizations, {"name": "Later"}) > first
+        assert records.add(connection, CALLER, organizations, {"name": "Later"}) > first
 
 
 def test_the_command_restores_the_sample_data(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "command.db"))
+    # A server that doesn't exist, so any attempt to reach it would fail
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:9/none")
     seed.main()
     seed.main()
     assert "Sample data restored" in capsys.readouterr().out

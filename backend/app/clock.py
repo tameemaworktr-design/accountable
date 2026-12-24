@@ -1,6 +1,7 @@
 """The one place that says what "now" and "today" are, so tests can replace them.
 
-Times are stored in UTC. "Today" is the date on this computer's own clock.
+Times are stored in UTC. "Today" depends on where someone is, so the services take it from the
+person asking (see caller.py). today() is this computer's own date, and only the sample data uses it.
 Call these as clock.now() and clock.today(), so a replacement is always used.
 """
 
@@ -16,8 +17,12 @@ def local_zone() -> tzinfo | None:
     return None
 
 
+def today_in(zone: tzinfo | None) -> date:
+    return now().astimezone(zone).date()
+
+
 def today() -> date:
-    return now().astimezone(local_zone()).date()
+    return today_in(local_zone())
 
 
 def local_to_utc(day: date, at: time) -> datetime:

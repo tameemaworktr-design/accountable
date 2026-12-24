@@ -2,7 +2,7 @@
 
 ## Overall
 
-A Midnight sidebar holds the name "Accountable", the light and dark mode button and the five sections, with the current one in Sea Green. Content sits in white rounded panels on the `#F0F4F5` page. Panels have no outline and no edge borders. Spacing and a very soft shadow separate them. There are no gradients.
+A Midnight sidebar holds the name "Accountable" and the five sections, with the current one in Sea Green. A bar above the page, the same color as the page, holds the search box and a round Midnight button with your initials. It stays in view while the page scrolls. Content sits in white rounded panels on the `#F0F4F5` page. Panels have no outline and no edge borders. Spacing and a very soft shadow separate them. There are no gradients.
 
 Dark mode keeps the same layout, type and spacing, with black panels on a `#04232E` page.
 
@@ -79,14 +79,16 @@ Money is written `$48,000` in tables and cards. A label near each total or chart
 
 ## Other screens
 
+- **Sign-in:** the name "Accountable" above one white panel with the email, password and "Sign in" button, in the middle of the page.
+- **User menu:** opens from the initials. It shows your name and email, the three themes with a tick beside the current one, and "Sign out".
 - **Record pages:** a link back to the list, with edit and delete at the top. Details are in a narrower left panel, with linked records and the timeline on the right. "Log activity" is the main button on contacts and deals.
 - **Forms:** a dialog, with required fields marked. Errors appear beside the field and keep what was typed. Closing a changed form asks first. In the deal form, choosing a stage updates the probability and close date fields straight away, so the user sees them before saving. Choosing a contact fills in a blank organization.
 - **Messages:** "Deal saved", "Couldn't save the deal. Check that Accountable is still running, then try again."
 
 ## Light and dark mode
 
-- **MODE-1** The app has a light and a dark mode. It starts in light mode, whatever the computer's own setting is.
-- **MODE-2** A small icon button at the top of the sidebar, beside the name "Accountable", switches the mode on every page. It has no visible label, so it has a name for screen readers.
+- **MODE-1** The app has a light and a dark mode. A new browser starts in light mode, whatever the device's own setting is.
+- **MODE-2** The theme in the user menu is Light, Dark or System, on every page. System follows the device's setting, and changes with it while the page is open.
 - **MODE-3** The switch happens straight away, without a reload, and keeps the page and anything typed as they are.
 - **MODE-4** The choice is remembered in the browser. It survives a refresh, a restart and `npm run seed`, and each browser keeps its own. A page opens in the remembered mode, with no flash of the other one.
 - **MODE-5** Everything on the screen follows the mode, including charts, dialogs, form controls and messages.

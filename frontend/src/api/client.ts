@@ -1,3 +1,5 @@
+import { accessToken, renewedToken, signOut } from "../lib/session";
+
 /** What went wrong with a request. A status of 0 means nothing answered. */
 export class ApiError extends Error {
   constructor(
@@ -9,14 +11,34 @@ export class ApiError extends Error {
   }
 }
 
+const SIGNED_OUT = 401;
+
+const send = (method: string, path: string, body: object | undefined, token: string | null) =>
+  fetch(`/api/${path}`, {
+    method,
+    headers: {
+      // The backend works out "today" from this
+      "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(body && { "Content-Type": "application/json" }),
+    },
+    body: body && JSON.stringify(body),
+  });
+
+async function sendSignedIn(method: string, path: string, body?: object): Promise<Response> {
+  const answer = await send(method, path, body, await accessToken());
+  if (answer.status !== SIGNED_OUT) return answer;
+  const token = await renewedToken();
+  const second = token ? await send(method, path, body, token) : answer;
+  // Shows the sign-in screen, as a new token didn't help
+  if (second.status === SIGNED_OUT) await signOut();
+  return second;
+}
+
 export async function request<T>(method: string, path: string, body?: object): Promise<T> {
   let answer: Response;
   try {
-    answer = await fetch(`/api/${path}`, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body && JSON.stringify(body),
-    });
+    answer = await sendSignedIn(method, path, body);
   } catch {
     throw new ApiError("Accountable didn't answer.", 0);
   }

@@ -3,12 +3,18 @@
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
 
-from sqlalchemy import Connection, delete, insert
+from sqlalchemy import Connection, delete, func, insert, select
 
 from app import clock, config, sample_data
-from app.db import Database, create_if_missing
+from app.caller import Person
+from app.db import SCHEMA, Database, create_if_missing, update_if_old
+from app.services.people import remember
 from app.stages import LOST, OPEN_STAGES, USUAL_PROBABILITY, WON
-from app.tables import STAGE_CHANGE, activities, contacts, deals, organizations
+from app.tables import SAMPLE_DATA_ID, STAGE_CHANGE, activities, contacts, deals, organizations
+
+TABLES = (organizations, contacts, deals, activities)
+SAMPLE_DATA = Person(SAMPLE_DATA_ID, "Sample data", None)
+AUTHORS = {"added_by_id": SAMPLE_DATA_ID, "changed_by_id": SAMPLE_DATA_ID}
 
 
 def _moment(day: date, at: str) -> datetime:
@@ -78,6 +84,7 @@ class _Builder:
                 "close_date": close_date,
                 "lost_from_stage": last_open if stage == LOST else None,
                 "position": sum(deal["stage"] == stage for deal in self.deals),
+                **AUTHORS,
                 "created_at": _moment(last_move - timedelta(days=gap * max(1, len(moves)) + 20), "09:00"),
             }
         )
@@ -92,6 +99,7 @@ class _Builder:
                 "deal_id": deal_id,
                 "follow_up_date": None if follow_up is None else self.today + timedelta(days=follow_up),
                 "done": done,
+                **AUTHORS,
                 "created_at": happened_at,
             }
         )
@@ -132,6 +140,7 @@ class _Builder:
 
 
 def fill(connection: Connection) -> None:
+    remember(connection, SAMPLE_DATA)
     builder = _Builder()
     builder.build()
     start = _moment(builder.ago(400), "09:00")
@@ -145,6 +154,7 @@ def fill(connection: Connection) -> None:
                 "industry": industry,
                 "website": f"https://{website}.example.com",
                 "notes": notes,
+                **AUTHORS,
                 "created_at": start + timedelta(days=i),
             }
             for i, (name, industry, website, notes) in enumerate(sample_data.ORGANIZATIONS, 1)
@@ -161,6 +171,7 @@ def fill(connection: Connection) -> None:
                 "phone": _phone(i),
                 "organization_id": builder.organization_ids.get(organization),
                 "status": "customer" if i in customers else status,
+                **AUTHORS,
                 "created_at": start + timedelta(days=i),
             }
             for i, (name, job_title, organization, status) in enumerate(sample_data.CONTACTS, 1)
@@ -168,19 +179,30 @@ def fill(connection: Connection) -> None:
     )
     connection.execute(insert(deals), builder.deals)
     connection.execute(insert(activities), [{"id": i, **row} for i, row in enumerate(builder.activities, 1)])
+    if connection.dialect.name == "postgresql":
+        for table in TABLES:
+            connection.execute(count_on_from_last(table))
+
+
+def count_on_from_last(table):
+    """Postgres doesn't notice ids that were given to it, so its counter would start again at 1."""
+    counter = func.pg_get_serial_sequence(f"{SCHEMA}.{table.name}", "id")
+    return select(func.setval(counter, select(func.max(table.c.id)).scalar_subquery()))
 
 
 def reset(database: Database) -> None:
     """Replaces every record in one transaction. The file stays, as Windows can't delete one in use."""
     with database.write() as connection:
-        for table in (activities, deals, contacts, organizations):
+        for table in reversed(TABLES):
             connection.execute(delete(table))
         fill(connection)
 
 
 def main() -> None:
-    path = config.database_path()
+    """Always the local file. It never looks at DATABASE_URL, so it can't reset the team's records."""
+    path = config.local_database_path()
     if not create_if_missing(path, fill):
+        update_if_old(path)
         database = Database(path)
         try:
             reset(database)

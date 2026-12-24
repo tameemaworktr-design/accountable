@@ -13,6 +13,8 @@ from sqlalchemy import Connection, insert
 
 from app import clock, config
 from app.db import create_if_missing
+from app.seed import AUTHORS, SAMPLE_DATA
+from app.services.people import remember
 from app.stages import LOST, STAGES, USUAL_PROBABILITY, WON, is_open
 from app.tables import CONTACT_STATUSES, LOGGED_TYPES, activities, contacts, deals, organizations
 
@@ -20,13 +22,14 @@ COUNT = 500
 
 
 def fill(connection: Connection) -> None:
+    remember(connection, SAMPLE_DATA)
     now, today = clock.now(), clock.today()
     numbers = range(1, COUNT + 1)
     stage = {i: STAGES[i % len(STAGES)] for i in numbers}
     connection.execute(
         insert(organizations),
         [
-            {"id": i, "name": f"Organization {i:03d}", "industry": f"Industry {i % 9}", "created_at": now}
+            {"id": i, "name": f"Organization {i:03d}", "industry": f"Industry {i % 9}", **AUTHORS, "created_at": now}
             for i in numbers
         ],
     )
@@ -39,6 +42,7 @@ def fill(connection: Connection) -> None:
                 "email": f"contact{i}@example.com",
                 "organization_id": i,
                 "status": "customer" if stage[i] == WON else CONTACT_STATUSES[i % 2],
+                **AUTHORS,
                 "created_at": now,
             }
             for i in numbers
@@ -60,6 +64,7 @@ def fill(connection: Connection) -> None:
                 else today - timedelta(days=i % 330),
                 "lost_from_stage": "Proposal" if stage[i] == LOST else None,
                 "position": (i - 1) // len(STAGES),
+                **AUTHORS,
                 "created_at": now,
             }
             for i in numbers
@@ -77,6 +82,7 @@ def fill(connection: Connection) -> None:
                 "deal_id": 1 if i % 2 else i,
                 "happened_at": now - timedelta(hours=i),
                 "follow_up_date": today + timedelta(days=i % 40 - 10) if i % 4 == 0 else None,
+                **AUTHORS,
                 "created_at": now,
             }
             for i in numbers
@@ -85,5 +91,5 @@ def fill(connection: Connection) -> None:
 
 
 if __name__ == "__main__":
-    if not create_if_missing(config.database_path(), fill):
+    if not create_if_missing(config.local_database_path(), fill):
         sys.exit("That database already exists. Give ACCOUNTABLE_DB a new path.")

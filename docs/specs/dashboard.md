@@ -48,6 +48,6 @@ In the funnel, an open deal counts up to its current stage and a won deal counts
 - **Deals won:** bar chart, the same 12 months, Sea Green, with the number above each bar. It is separate from revenue because dollars and counts need different scales.
 - **Sales funnel:** New, Qualified, Proposal, Negotiation and Won in a single Cerulean hue. Each step is labelled with its value and its percentage of the first step.
 - **Follow-ups:** in two groups, overdue and upcoming, each with a count and oldest first. Each follow-up has a "Done" checkbox, description, linked record and date. All of them are listed, and the panel scrolls.
-- **Recent activity:** the 10 latest entries, including stage changes.
+- **Recent activity:** the 10 latest entries, including stage changes, each with who added it.
 
 Charts show exact figures on hover. The line and bar charts also show them with the arrow keys, and the funnel's are always written beside it. Each chart has a "View as table" button. In dark mode the lines, bars and funnel keep their colors, and the axis text, grid lines and gaps between funnel steps change to suit black. Charts and numbers don't animate on load. Pages and dialogs have one short fade, which is skipped when the computer asks for reduced motion.

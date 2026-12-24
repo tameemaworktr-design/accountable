@@ -10,9 +10,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## The product
 
-Accountable is a sales CRM for one person, running on their own computer. It does the everyday CRM essentials well, and should feel sharp, modern and professional. It is meant to grow into a full business management system, including ERP.
+Accountable is a sales CRM that a small team shares on the web. Everyone signs in and works on the same organizations, contacts and deals, and each record shows who added it. It does the everyday CRM essentials well, and should feel sharp, modern and professional. It is meant to grow into a full business management system, including ERP.
 
-Today it is a demonstration, used in the role of one salesperson working at a laptop or desktop every day. No real business depends on it yet, and no other systems are connected to it.
+Today it is a demonstration, used in the role of a salesperson working at a laptop or desktop every day. No real business depends on it yet. It uses Supabase for sign-in and its database, and no other systems are connected to it.
 
 It has five sections:
 
@@ -21,6 +21,8 @@ It has five sections:
 - **Contacts**: the people we deal with. A lead is a contact with the lead status, so there is no separate list of leads.
 - **Deals**: the potential sales, with each one's stage, value and close date.
 - **Pipeline**: the deals as cards on a board, one column per stage.
+
+A bar above every page has a search box that finds any organization, contact or deal, and a menu under your initials with the theme and signing out.
 
 It keeps four kinds of record:
 
@@ -34,10 +36,11 @@ Links between records are optional, so a deal can be added before its organizati
 ### Not in the product
 
 - Starting with an empty database. Sample records can be deleted by hand.
-- Sign-in, user accounts, several users, or a record of who did what
-- Use from any computer other than the one it runs on
+- Roles and permissions. Everyone who signs in can do everything
+- A sign-up page, a password reset, or signing in with Google or an emailed link
+- A history of every change. Only who added a record and who last changed it are kept
+- Moving records from a local database to Supabase
 - A layout for phones
-- Following the computer's own dark mode setting
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -51,7 +54,9 @@ Each area has its own file in `docs/specs/`. Read the ones your change touches.
 
 | File | What it covers | IDs |
 |---|---|---|
-| [running.md](specs/running.md) | Starting the app, the database, resetting it and speed | RUN |
+| [running.md](specs/running.md) | The two ways to run it, Render, the database, resetting it and speed | RUN |
+| [sign-in.md](specs/sign-in.md) | Signing in and out, who can see what, and who added each record | AUTH, WHO |
+| [search.md](specs/search.md) | The search box above every page | SRCH |
 | [tables.md](specs/tables.md) | Search, sorting and layout shared by the three tables | TAB |
 | [organizations.md](specs/organizations.md) | Fields, table, page and deleting | ORG |
 | [contacts.md](specs/contacts.md) | Fields, table, status filter, page and deleting | CON |
@@ -61,6 +66,6 @@ Each area has its own file in `docs/specs/`. Read the ones your change touches.
 | [deleting.md](specs/deleting.md) | The delete question and what is kept | DEL |
 | [dashboard.md](specs/dashboard.md) | The figures, their formulas and the design | DASH |
 | [sample-data.md](specs/sample-data.md) | What a new database is filled with | DATA |
-| [look-and-feel.md](specs/look-and-feel.md) | Colors, type, record pages, forms (including the deal form), messages, light and dark mode, and quality rules for every screen | MODE, QUAL |
+| [look-and-feel.md](specs/look-and-feel.md) | Colors, type, record pages, forms (including the deal form), messages, the top bar and user menu, light and dark mode, and quality rules for every screen | MODE, QUAL |
 | [architecture.md](specs/architecture.md) | Code structure, libraries, database tables and columns, and the API | |
 | [testing.md](specs/testing.md) | What the tests cover | |

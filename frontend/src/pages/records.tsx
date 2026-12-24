@@ -3,7 +3,7 @@ import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useRecord, useRecords } from "../api/queries";
-import type { Contact, Deal, Kind, Organization, Records } from "../api/types";
+import type { Authored, Contact, Deal, Kind, Organization, Records } from "../api/types";
 import { ContactForm } from "../components/ContactForm";
 import { DealForm } from "../components/DealForm";
 import { DeleteDialog, NOUN } from "../components/DeleteDialog";
@@ -108,11 +108,12 @@ function EditForm({ kind, record, onClose }: { kind: Kind; record: Records[Kind]
   return <DealForm deal={record as Deal} onClose={onClose} />;
 }
 
-function Details({ rows }: { rows: [label: string, value: ReactNode][] }) {
+function Details({ of, rows }: { of: Authored; rows: [label: string, value: ReactNode][] }) {
+  const all = [...rows, ["Added by", of.added_by], ["Last changed by", of.changed_by]] as const;
   return (
     <Panel title="Details">
       <dl className="space-y-3.5">
-        {rows.map(([label, value]) => (
+        {all.map(([label, value]) => (
           <div key={label}>
             <dt className="text-small text-quiet">{label}</dt>
             <dd className="break-words whitespace-pre-line">{value || <span className="text-quiet">Not set</span>}</dd>
@@ -253,6 +254,7 @@ export const OrganizationPage = () => (
     {(organization) => (
       <>
         <Details
+          of={organization}
           rows={[
             ["Industry", organization.industry],
             [
@@ -282,6 +284,7 @@ export const ContactPage = () => (
     {(contact) => (
       <>
         <Details
+          of={contact}
           rows={[
             ["Status", <StatusLabel key="status" status={contact.status} />],
             ["Job title", contact.job_title],
@@ -314,6 +317,7 @@ export function DealPage() {
       {(deal) => (
         <>
           <Details
+            of={deal}
             rows={[
               ["Stage", <StageLabel key="stage" stage={deal.stage} />],
               ["Value, US dollars", deal.value !== null && <Figure>{money(deal.value)}</Figure>],

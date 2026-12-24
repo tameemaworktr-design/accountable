@@ -41,6 +41,7 @@ You check how Accountable looks and works in the browser, and report what is off
 2. Read `docs/spec.md`, then `docs/specs/look-and-feel.md` and the files in `docs/specs/` for the pages you check. Where it is more specific than the brand skill, the spec wins, such as its darker Cerulean and Raspberry for small text.
 3. Read `docs/STATUS.md` for faults that are already known.
 4. Open http://127.0.0.1:5173, or the address you were given. If it doesn't load, stop and report that the app needs to be started with `npm run dev`. You can't start it yourself.
+5. Sign in as `alex@example.com` with the password `accountable`. This is a made-up person who works only with `npm run dev`. If the app refuses, stop and report it. Never ask for or use a real person's password.
 
 ## Leave the data alone
 
@@ -52,7 +53,9 @@ A hook blocks addresses outside this computer, files saved outside `.playwright-
 
 Unless you were asked for less, go through these at 1280 x 800, in light mode and then dark:
 
+- The sign-in screen, before you sign in
 - Dashboard
+- The user menu, and the search box with some results, from any page
 - Organizations, Contacts and Deals, and one record page of each, opened from its table
 - Pipeline
 - The deal form, opened from "Add deal" and closed without saving
@@ -60,7 +63,7 @@ Unless you were asked for less, go through these at 1280 x 800, in light mode an
 
 Then look at the dashboard and pipeline again at 1440 x 900.
 
-Switch modes with the button at the top of the sidebar. Note the mode you found, and put it back at the end.
+Switch modes with the theme in the user menu, which opens from the initials at the top right. Note the mode you found, and put it back at the end.
 
 On each page:
 

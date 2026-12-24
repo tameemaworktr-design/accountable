@@ -250,7 +250,8 @@ function Column({
         </p>
       </header>
       <SortableContext id={stage} items={ids} strategy={verticalListSortingStrategy}>
-        <ul className="min-h-10 flex-1 space-y-2 overflow-y-auto [scrollbar-width:thin]">
+        {/* Positioned, so that text only for screen readers scrolls with its card and doesn't stretch the page */}
+        <ul className="relative min-h-10 flex-1 space-y-2 overflow-y-auto [scrollbar-width:thin]">
           {ids.map((id) => {
             const deal = byId.get(id);
             return deal && <Card key={id} deal={deal} today={today} />;

@@ -4,7 +4,13 @@ export type Kind = "organizations" | "contacts" | "deals";
 export type Status = "lead" | "qualified" | "customer";
 export type LoggedType = "note" | "call" | "email";
 
-export interface Organization {
+/** The names of who added a record and who last changed it. */
+export interface Authored {
+  added_by: string | null;
+  changed_by: string | null;
+}
+
+export interface Organization extends Authored {
   id: number;
   name: string;
   website: string | null;
@@ -15,7 +21,7 @@ export interface Organization {
   open_deal_value: number;
 }
 
-export interface Contact {
+export interface Contact extends Authored {
   id: number;
   name: string;
   email: string | null;
@@ -26,7 +32,7 @@ export interface Contact {
   status: Status;
 }
 
-export interface Deal {
+export interface Deal extends Authored {
   id: number;
   name: string;
   organization_id: number | null;
@@ -40,7 +46,7 @@ export interface Deal {
   position: number;
 }
 
-export interface Activity {
+export interface Activity extends Authored {
   id: number;
   type: LoggedType | "stage_change";
   contact_id: number | null;

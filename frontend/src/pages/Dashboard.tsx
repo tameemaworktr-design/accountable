@@ -113,6 +113,7 @@ const RecentActivity = ({ entries }: { entries: Activity[] }) => (
             <div className="min-w-0">
               <p className="line-clamp-2 break-words">{entry.description}</p>
               <RecordLink entry={entry} />
+              <p className="text-small break-words text-quiet">Added by {entry.added_by}</p>
             </div>
             <time
               dateTime={entry.happened_at}

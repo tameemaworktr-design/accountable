@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app import schemas
-from app.routes.shared import Db, RecordId
+from app.routes.shared import Db, RecordId, SignedIn
 from app.services import deletion, records
 from app.tables import organizations
 
@@ -15,9 +15,10 @@ def list_all(db: Db):
 
 
 @router.post("", response_model=schemas.Organization, status_code=201)
-def add(db: Db, body: schemas.NewOrganization):
+def add(db: Db, caller: SignedIn, body: schemas.NewOrganization):
     with db.write() as connection:
-        return records.open_organization(connection, records.add(connection, organizations, body.model_dump()))
+        added = records.add(connection, caller, organizations, body.model_dump())
+        return records.open_organization(connection, added)
 
 
 @router.get("/{record_id}", response_model=schemas.Organization)
@@ -27,9 +28,9 @@ def open_one(db: Db, record_id: RecordId):
 
 
 @router.patch("/{record_id}", response_model=schemas.Organization)
-def edit(db: Db, record_id: RecordId, body: schemas.OrganizationEdit):
+def edit(db: Db, caller: SignedIn, record_id: RecordId, body: schemas.OrganizationEdit):
     with db.write() as connection:
-        records.edit(connection, organizations, record_id, body.sent())
+        records.edit(connection, caller, organizations, record_id, body.sent())
         return records.open_organization(connection, record_id)
 
 

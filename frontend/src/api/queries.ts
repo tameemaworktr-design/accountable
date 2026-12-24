@@ -8,7 +8,7 @@ const worthRetrying = (failures: number, error: Error) =>
 export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      // The backend is on this computer, so requests go ahead even with no internet connection
+      // Requests go ahead even if the browser thinks it's offline, so a failure is explained, not left waiting
       queries: { networkMode: "always", retry: worthRetrying, retryDelay: 300 },
       mutations: { networkMode: "always" },
     },
@@ -18,8 +18,8 @@ export function createQueryClient() {
 /** An activity belongs to one contact's timeline or one deal's. */
 export type TimelineOf = { contact_id: number } | { deal_id: number };
 
-export const useRecords = <K extends Kind>(kind: K) =>
-  useQuery({ queryKey: [kind], queryFn: () => request<Records[K][]>("GET", kind) });
+export const useRecords = <K extends Kind>(kind: K, enabled = true) =>
+  useQuery({ queryKey: [kind], queryFn: () => request<Records[K][]>("GET", kind), enabled });
 
 export const useRecord = <K extends Kind>(kind: K, id: number) =>
   useQuery({ queryKey: [kind, id], queryFn: () => request<Records[K]>("GET", `${kind}/${id}`) });

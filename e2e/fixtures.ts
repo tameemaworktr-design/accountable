@@ -1,6 +1,6 @@
-import { expect, type Page, test as base } from "@playwright/test";
+import { type BrowserContext, expect, type Page, test as base } from "@playwright/test";
 import type { Deal } from "../frontend/src/api/types";
-import { App, type Ports } from "./servers";
+import { ALEX, App, PASSWORD, type Ports } from "./servers";
 
 type TestFixtures = {
   /** Call with a pattern when a test causes a browser error on purpose, such as a stopped backend. */
@@ -12,11 +12,13 @@ type WorkerFixtures = {
   /** The first worker's ports. Each later worker uses the next ones up. */
   firstPorts: Ports;
   app: App;
+  /** What the browser keeps once Alex has signed in. */
+  signedIn: Awaited<ReturnType<BrowserContext["storageState"]>>;
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   firstPorts: [
-    { backend: 8100, frontend: 5273 },
+    { backend: 8100, frontend: 5273, signIn: 8200 },
     { option: true, scope: "worker" },
   ],
 
@@ -32,6 +34,22 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker", timeout: 60_000 },
   ],
+
+  signedIn: [
+    async ({ app, browser }, use) => {
+      const page = await browser.newPage({ baseURL: app.url });
+      await page.goto("/");
+      await signIn(page);
+      await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+      const state = await page.context().storageState();
+      await page.close();
+      await use(state);
+    },
+    { scope: "worker", timeout: 60_000 },
+  ],
+
+  // Every test starts signed in as Alex, unless it asks for SIGNED_OUT
+  storageState: async ({ signedIn }, use) => use(signedIn),
 
   baseURL: async ({ app }, use) => use(app.url),
 
@@ -72,22 +90,53 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
 export { expect };
 
-/** Reads records straight from the API, to compare with what the screen shows. */
-export async function read<T = unknown>(app: App, path: string): Promise<T> {
-  const answer = await fetch(`${app.api}/${path}`);
-  if (!answer.ok) throw new Error(`${path} answered ${answer.status}`);
-  return answer.json() as Promise<T>;
+export const SIGNED_OUT = { cookies: [], origins: [] };
+
+export async function signIn(page: Page, email = ALEX, password = PASSWORD) {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-export async function send<T = unknown>(app: App, method: string, path: string, body: object): Promise<T> {
+/** Opens the menu under the initials. */
+export async function openMenu(page: Page) {
+  await page.getByRole("button", { name: /, your menu$/ }).click();
+  return page.getByRole("menu");
+}
+
+export async function chooseTheme(page: Page, name: "Light" | "Dark" | "System") {
+  await (await openMenu(page)).getByRole("menuitemradio", { name }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
+/** Calls the API directly, as Alex or whoever is named. */
+async function call(app: App, method: string, path: string, body?: object, email?: string): Promise<Response> {
   const answer = await fetch(`${app.api}/${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${await app.token(email)}`, ...ZONE },
+    body: body && JSON.stringify(body),
   });
   if (!answer.ok) throw new Error(`${path} answered ${answer.status}: ${await answer.text()}`);
-  return answer.json() as Promise<T>;
+  return answer;
 }
+const ZONE = { "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone };
+
+/** Reads records straight from the API, to compare with what the screen shows. */
+export async function read<T = unknown>(app: App, path: string): Promise<T> {
+  return (await call(app, "GET", path)).json() as Promise<T>;
+}
+
+export async function send<T = unknown>(
+  app: App,
+  method: string,
+  path: string,
+  body: object,
+  email?: string,
+): Promise<T> {
+  return (await call(app, method, path, body, email)).json() as Promise<T>;
+}
+
+export const remove = (app: App, path: string) => call(app, "DELETE", path);
 
 export async function dealNamed(app: App, name: string): Promise<Deal> {
   const deal = (await read<Deal[]>(app, "deals")).find((each) => each.name === name);

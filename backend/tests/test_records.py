@@ -136,6 +136,18 @@ def test_missing_record_is_404(client, kind):
         assert "no longer exists" in answer.json()["message"]
 
 
+@pytest.mark.parametrize("record_id", [2**31, 2**63 - 1])
+def test_an_id_too_large_for_postgres_is_missing(client, record_id):
+    assert client.get(f"/api/deals/{record_id}").status_code == 404
+    assert errors(client.post("/api/deals", json={"name": "Test", "contact_id": record_id})) == {
+        "contact_id": "That contact no longer exists."
+    }
+
+
+def test_text_postgres_cannot_store_is_cleaned(api):
+    assert api.add("contacts", name="Pri\0ya")["name"] == "Priya"
+
+
 def test_linked_names_and_organization_figures(api):
     organization = api.add("organizations", name="Northwind")
     contact = api.add("contacts", name="Priya", organization_id=organization["id"])

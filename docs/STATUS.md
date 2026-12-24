@@ -4,9 +4,21 @@ The MVP is built, following the intent and plan in `docs/changes/mvp/` and mocku
 
 The docs are now organized for future changes: each one gets a folder in `docs/changes/`, and `AGENTS.md` says how they're used.
 
+## Sign-in, search and a user menu
+
+Built on the `multi-user` branch, following `docs/changes/multi-user/`. A team can now share Accountable: everyone signs in, each record shows who added it, a search box finds any record, and the menu under your initials holds the theme and signing out.
+
+- **Tried on the real Supabase project:** the tables and sample data were created by `npm start`, and every service was run on Postgres and rolled back. The publishable key can't read the tables, and signing up with it is refused. Two copies of the app writing at once wait their turn.
+- **Unit tests:** none takes a second, including its setup. Two did before this change.
+- **Still to do by a person:** sign in with a real account through `npm start`, run `npm run check` with `.env` moved away, and set up Render.
+- **Found by ui-check and fixed:** the pipeline page scrolled down into blank space, which it had done since before this change. A test now checks it.
+- **Nit, open:** at 1280 px, the "Probability" heading in the deals table is cut off by a letter. It was there before.
+- **Nit, open:** in dark mode, sign-in fields filled in by the browser take the browser's own grey-blue.
+- **Already there, not fixed:** when a request fails, messages still say "Check that Accountable is still running". That suited an app on your own computer more than one on the web.
+
 ## Dark mode
 
-Built on the `dark-mode` branch, following `docs/changes/dark-mode/`. The button at the top of the sidebar switches it, and the browser remembers the choice. Screenshots of both modes are in the same folder.
+Built on the `dark-mode` branch, following `docs/changes/dark-mode/`. A button at the top of the sidebar switched it, which is now the theme in the user menu. The browser remembers the choice. Screenshots of both modes are in the same folder.
 
 - **Light mode is unchanged.** Pictures of 23 screens and states, at 1280 and 1440 px, were compared before and after. Only the new button differs.
 - **Dark mode was checked** from the same set of pictures, and a browser test measures the contrast of the text on every screen and in the deal form.
@@ -33,14 +45,17 @@ Then, in this folder:
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts Accountable. Open the address it prints, http://127.0.0.1:5173. Press Ctrl+C to stop. |
-| `npm run seed` | Puts the sample data back and **discards every change made**. Works while the app is running; refresh the page afterwards. |
+| `npm run dev` | Starts Accountable on local data. Open the address it prints, http://127.0.0.1:5173, and sign in as `alex@example.com` or `sam@example.com` with the password `accountable`. Press Ctrl+C to stop. |
+| `npm start` | Builds Accountable and runs it on your Supabase project, as Render does. Needs the settings listed in `.env.example`, in `.env`. |
+| `npm run seed` | Puts the sample data back in the local file and **discards every change made there**. Never touches Supabase. Works while the app is running; refresh the page afterwards. |
 | `npm test` | Runs all the tests on temporary databases. Needs Google Chrome. |
 | `npm run check` | Runs every check: formatting, lint, types, secrets and all the tests. Also needs [gitleaks](https://github.com/gitleaks/gitleaks). |
 | `npm run check:quick` | The same without the end-to-end tests. |
 | `npm run format` | Fixes the formatting. |
 
-The first start needs the internet to install libraries. After that it works offline. Your data is in `data/accountable.db`.
+The first start needs the internet to install libraries. After that `npm run dev` works offline, with your data in `data/accountable.db`. `npm start` needs the internet, for Supabase.
+
+To add someone to the shared app, add them in Supabase under Authentication, Users. Keep "Allow new users to sign up" turned off.
 
 Sample dates are set from the day the data is created, so run `npm run seed` before a demonstration. After a few weeks, most deals look late.
 

@@ -55,6 +55,8 @@ function open(address: string, extra: Answers = {}) {
   return { ...shown, answers };
 }
 
+const authors = { "Added by": "Alex Rivera", "Last changed by": "Alex Rivera" };
+
 const title = (name: string) => screen.findByRole("heading", { level: 1, name });
 const panel = async (name: RegExp | string) => within(await screen.findByRole("region", { name }));
 const itemsOf = async (name: RegExp) => (await panel(name)).getAllByRole("listitem").map((item) => item.textContent);
@@ -73,6 +75,7 @@ test("an organization's page shows its details, contacts and deals", async () =>
     Website: "northwind.example.com",
     "Open deals, US dollars": "$48,000",
     Notes: "Not set",
+    ...authors,
   });
   expect(await itemsOf(/^Contacts/)).toEqual(["AnnaLead", "PriyaBuyerCustomer"]);
   expect(await itemsOf(/^Deals/)).toEqual([
@@ -109,6 +112,7 @@ test("a contact's page shows their details, deals and timeline", async () => {
     Organization: "Northwind",
     Email: "priya@example.com",
     Phone: "555 0100",
+    ...authors,
   });
   const deals = await panel(/^Deals/);
   expect(deals.getAllByRole("link").map((link) => link.textContent)).toEqual(["Expansion", "Rollout"]);
@@ -127,6 +131,7 @@ test("details that aren't known say Not set", async () => {
     Organization: "Not set",
     Email: "Not set",
     Phone: "Not set",
+    ...authors,
   });
 });
 
@@ -158,6 +163,7 @@ test("a late deal's page shows its details, expected revenue and timeline", asyn
     "Expected close": "5 Jan 2020Late",
     Organization: "Northwind",
     "Main contact": "Priya",
+    ...authors,
   });
   expect(screen.getByRole("link", { name: "Northwind" })).toHaveAttribute("href", "/organizations/1");
   expect(await screen.findByText("Sent the quote")).toBeVisible();
@@ -240,4 +246,14 @@ test("an address that can't be a record is missing without asking the backend", 
   open("/deals/nonsense");
   await title("Deal not found");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["/organizations/1", "GET organizations/1", northwind],
+  ["/contacts/5", "GET contacts/5", priya],
+  ["/deals/7", "GET deals/7", rollout],
+])("%s shows who added the record and who last changed it", async (address, answer, record) => {
+  open(address, { [answer]: { body: { ...record, changed_by: "sam@example.com" } } });
+  await title(record.name);
+  expect(await details()).toMatchObject({ "Added by": "Alex Rivera", "Last changed by": "sam@example.com" });
 });

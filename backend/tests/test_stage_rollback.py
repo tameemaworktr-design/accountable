@@ -1,9 +1,15 @@
 """STG-6: everything a change does is saved together, or not at all."""
 
+from datetime import UTC
+
 import pytest
 
+from app.caller import Caller
 from app.db import Database
 from app.services import deals as service
+from conftest import ALEX
+
+CALLER = Caller(ALEX, UTC)
 
 
 @pytest.fixture
@@ -19,9 +25,9 @@ def snapshot(api):
 
 
 CHANGES = {
-    "edit": lambda connection: service.edit_deal(connection, 2, {"stage": "Won", "name": "Changed"}),
-    "move": lambda connection: service.move_deal(connection, 2, "Won", 1),
-    "add": lambda connection: service.add_deal(connection, {"name": "New", "stage": "Won", "contact_id": 1}),
+    "edit": lambda connection: service.edit_deal(connection, CALLER, 2, {"stage": "Won", "name": "Changed"}),
+    "move": lambda connection: service.move_deal(connection, CALLER, 2, "Won", 1),
+    "add": lambda connection: service.add_deal(connection, CALLER, {"name": "New", "stage": "Won", "contact_id": 1}),
 }
 
 

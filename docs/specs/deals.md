@@ -2,7 +2,7 @@
 
 - **DEAL-1** Fields: name (required), organization, main contact, stage, value, probability, close date. A new deal starts at New unless changed. Values are whole US dollars, and a deal with no value counts as $0 in totals.
 - **DEAL-2** The table shows name, organization, main contact, stage, value, probability and close date. Search covers name, organization and main contact.
-- **DEAL-3** The page shows the details, links to its organization and main contact, expected revenue and timeline.
+- **DEAL-3** The page shows the details, who added it and who last changed it, links to its organization and main contact, expected revenue and timeline.
 - **DEAL-4** An open deal is late when its close date is before today. It gets a "Late" label in tables and lists, on its card and on its page.
 - **DEAL-5** The close date is labelled "Expected close" for an open deal and "Closed" for a won or lost one. The deals table, which mixes both, says "Close date".
 - **DEAL-6** Deleting keeps the organization and contact. Activities linked to a contact are kept and still show the deleted deal's name. Other activities are deleted.

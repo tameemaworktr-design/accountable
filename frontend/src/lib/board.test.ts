@@ -18,6 +18,8 @@ function deal(id: number, stage: Stage, position: number, extra: Partial<Deal> =
     probability: 40,
     close_date: "2027-02-01",
     position,
+    added_by: "Alex Rivera",
+    changed_by: "Alex Rivera",
     ...extra,
   };
 }

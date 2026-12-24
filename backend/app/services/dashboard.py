@@ -1,10 +1,9 @@
-"""Every figure on the dashboard, using the formulas in docs/spec.md."""
+"""Every figure on the dashboard, using the formulas in docs/specs/dashboard.md."""
 
 from datetime import date
 
 from sqlalchemy import Connection, select
 
-from app import clock
 from app.services.activities import activity_query
 from app.stages import FUNNEL_STAGES, LOST, NEW, OPEN_STAGES, WON, expected_revenue, is_open
 from app.tables import activities, deals
@@ -58,8 +57,7 @@ def due(follow_up_date: date, today: date) -> str:
     return "overdue" if follow_up_date < today else "upcoming"
 
 
-def figures(connection: Connection) -> dict:
-    today = clock.today()
+def figures(connection: Connection, today: date) -> dict:
     rows = connection.execute(select(deals)).all()
     waiting = (
         activity_query()

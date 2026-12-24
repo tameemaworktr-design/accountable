@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { session } from "../test/session";
 import { ApiError, explain, request } from "./client";
 
 function answerWith(response: Response) {
@@ -26,6 +27,46 @@ test("fields are sent as JSON", async () => {
   const { headers, body } = fetch.mock.calls[0]![1];
   expect(new Headers(headers).get("Content-Type")).toBe("application/json");
   expect(JSON.parse(String(body))).toEqual({ name: "Priya", email: null });
+});
+
+const sentTokens = () =>
+  vi.mocked(fetch).mock.calls.map(([, options]) => new Headers(options?.headers).get("Authorization"));
+
+test("every request says who is asking and where they are", async () => {
+  const fetch = answerWith(Response.json([]));
+  await request("GET", "contacts");
+  expect(sentTokens()).toEqual(["Bearer a-token"]);
+  const zone = new Headers(fetch.mock.calls[0]![1].headers).get("X-Time-Zone");
+  expect(zone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+});
+
+test("a refused token is renewed once, and the request is tried again", async () => {
+  const fetch = answerWith(Response.json({ id: 1 }));
+  fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  expect(await request("PATCH", "contacts/1", { name: "Priya" })).toEqual({ id: 1 });
+  expect(sentTokens()).toEqual(["Bearer a-token", "Bearer a-new-token"]);
+  expect(fetch.mock.calls[1]![1].body).toBe('{"name":"Priya"}');
+  expect(session.signOut).not.toHaveBeenCalled();
+});
+
+test("signs out when a new token is refused too, or there isn't one", async () => {
+  const refusal = () => Response.json({ message: "Sign in to continue." }, { status: 401 });
+  answerWith(refusal()).mockImplementation(async () => refusal());
+  expect(await failure(request("GET", "deals"))).toMatchObject({ status: 401, message: "Sign in to continue." });
+  expect(sentTokens()).toHaveLength(2);
+  expect(session.signOut).toHaveBeenCalledTimes(1);
+
+  session.renewedToken.mockResolvedValue(null);
+  await failure(request("GET", "deals"));
+  expect(sentTokens()).toHaveLength(3);
+  expect(session.signOut).toHaveBeenCalledTimes(2);
+});
+
+test("a lost connection while renewing the token doesn't sign anyone out", async () => {
+  answerWith(new Response(null, { status: 401 }));
+  session.renewedToken.mockRejectedValue(new Error("Failed to fetch"));
+  expect(await failure(request("GET", "deals"))).toMatchObject({ status: 0 });
+  expect(session.signOut).not.toHaveBeenCalled();
 });
 
 test("an answer with no content is fine", async () => {

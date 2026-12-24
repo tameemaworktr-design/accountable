@@ -23,7 +23,8 @@ def _problem(message: str) -> PydanticCustomError:
 
 
 def _blank_to_none(value: object) -> object:
-    return (value.strip() or None) if isinstance(value, str) else value
+    # Postgres can't store a NUL character
+    return (value.replace("\0", "").strip() or None) if isinstance(value, str) else value
 
 
 def _required(field: str):
@@ -144,7 +145,14 @@ class ActivityEdit(Input):
     done: bool = False
 
 
-class Organization(BaseModel):
+class Authored(BaseModel):
+    """The names of who added a record and who last changed it."""
+
+    added_by: str | None
+    changed_by: str | None
+
+
+class Organization(Authored):
     id: int
     name: str
     website: str | None
@@ -156,7 +164,7 @@ class Organization(BaseModel):
     open_deal_value: int
 
 
-class Contact(BaseModel):
+class Contact(Authored):
     id: int
     name: str
     email: str | None
@@ -168,7 +176,7 @@ class Contact(BaseModel):
     created_at: datetime
 
 
-class Deal(BaseModel):
+class Deal(Authored):
     id: int
     name: str
     organization_id: int | None
@@ -185,7 +193,7 @@ class Deal(BaseModel):
     late: bool
 
 
-class Activity(BaseModel):
+class Activity(Authored):
     id: int
     type: Literal["note", "call", "email", "stage_change"]
     contact_id: int | None

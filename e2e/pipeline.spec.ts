@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Contact } from "../frontend/src/api/types";
-import { day, dealNamed, expect, read, shownDate, test } from "./fixtures";
+import { day, dealNamed, expect, read, remove, shownDate, test } from "./fixtures";
 
 const column = (page: Page, stage: string) => page.getByRole("region", { name: stage, exact: true });
 const card = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
@@ -68,7 +68,7 @@ test("a card dropped higher or lower in its own column stays there", async ({ pa
 
 test("a card can be dropped into an empty column", async ({ page, app }) => {
   for (const { id, stage } of await read<{ id: number; stage: string }[]>(app, "deals")) {
-    if (stage === "Qualified") await fetch(`${app.api}/deals/${id}`, { method: "DELETE" });
+    if (stage === "Qualified") await remove(app, `deals/${id}`);
   }
   await page.reload();
   await expect(card(page, "Regional rollout")).toBeVisible();
@@ -205,7 +205,7 @@ test("the arrow keys reach the next column, even an empty one, and move one plac
   app,
 }) => {
   for (const { id, stage } of await read<{ id: number; stage: string }[]>(app, "deals")) {
-    if (stage === "Proposal") await fetch(`${app.api}/deals/${id}`, { method: "DELETE" });
+    if (stage === "Proposal") await remove(app, `deals/${id}`);
   }
   await page.reload();
   const moving = "Regional rollout";

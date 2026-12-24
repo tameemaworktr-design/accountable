@@ -1,13 +1,13 @@
 from fastapi import APIRouter
 
 from app import schemas
-from app.routes.shared import Db
+from app.routes.shared import Db, SignedIn
 from app.services import dashboard
 
 router = APIRouter(tags=["dashboard"])
 
 
 @router.get("/dashboard", response_model=schemas.Dashboard)
-def show(db: Db):
+def show(db: Db, caller: SignedIn):
     with db.read() as connection:
-        return dashboard.figures(connection)
+        return dashboard.figures(connection, caller.today())

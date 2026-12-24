@@ -39,7 +39,23 @@ def link(name: str, target: str) -> Column:
     return Column(name, ForeignKey(target, ondelete="SET NULL"), index=True)
 
 
+def authors() -> list[Column]:
+    """Who added a record and who last changed it."""
+    return [Column(name, ForeignKey("people.id")) for name in ("added_by_id", "changed_by_id")]
+
+
 metadata = MetaData()
+
+# Everyone who has added or changed a record. The id is Supabase's own, apart from the two built in.
+people = Table(
+    "people",
+    metadata,
+    Column("id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("email", String),
+)
+SAMPLE_DATA_ID = "sample-data"
+BEFORE_SIGN_IN_ID = "before-sign-in"
 
 # sqlite_autoincrement stops an id being used again after a delete, so an old address
 # never opens a different record.
@@ -52,6 +68,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", Text),
     Column("created_at", UTCDateTime, nullable=False),
+    *authors(),
     sqlite_autoincrement=True,
 )
 
@@ -66,6 +83,7 @@ contacts = Table(
     link("organization_id", "organizations.id"),
     Column("status", String, nullable=False),
     Column("created_at", UTCDateTime, nullable=False),
+    *authors(),
     sqlite_autoincrement=True,
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="known_status"))
@@ -84,6 +102,7 @@ deals = Table(
     Column("lost_from_stage", String),
     Column("position", Integer, nullable=False),
     Column("created_at", UTCDateTime, nullable=False),
+    *authors(),
     sqlite_autoincrement=True,
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="known_stage"))
@@ -102,6 +121,7 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, default=False),
     Column("created_at", UTCDateTime, nullable=False),
+    *authors(),
     sqlite_autoincrement=True,
 )
 activities.append_constraint(CheckConstraint(activities.c.type.in_((*LOGGED_TYPES, STAGE_CHANGE)), name="known_type"))

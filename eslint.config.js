@@ -12,6 +12,7 @@ export default defineConfig([
     "course/",
     "docs/",
     "**/coverage/",
+    "**/dist/",
     "test-results/",
     "playwright-report/",
     ".venv/",

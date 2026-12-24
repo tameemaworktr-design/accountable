@@ -9,7 +9,9 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "node scripts/setup.mjs --ports && concurrently --kill-others --names backend,frontend \"npm:start:backend\" \"npm:start:frontend\"",
+    "dev": "node scripts/setup.mjs --ports && node scripts/dev.mjs",
+    "start": "node scripts/setup.mjs --ports=backend && node scripts/start.mjs",
+    "build": "npm run build --workspace frontend",
     "seed": "node scripts/setup.mjs && uv run --no-sync --directory backend python -m app.seed",
     "test": "node scripts/setup.mjs && concurrently --max-processes 1 --names backend,frontend,e2e \"npm:test:backend\" \"npm:test:frontend\" \"npm:test:e2e\"",
     "start:backend": "uv run --no-sync --directory backend python -m app.main",

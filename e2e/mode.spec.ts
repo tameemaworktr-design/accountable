@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { chooseTheme, expect, openMenu, SIGNED_OUT, test } from "./fixtures";
 
 const LIGHT = { page: "rgb(240, 244, 245)", panel: "rgb(255, 255, 255)" };
 const DARK = { page: "rgb(4, 35, 46)", panel: "rgb(0, 0, 0)" };
@@ -8,17 +8,14 @@ const MIDNIGHT = "rgb(7, 59, 76)";
 const SECTIONS = ["/", "/organizations", "/contacts", "/deals", "/pipeline"];
 const RECORDS = ["/organizations/1", "/contacts/1", "/deals/25"];
 
-const toggle = (page: Page) => page.getByRole("button", { name: "Dark mode" });
 const toHaveBackground = (item: Locator, color: string) => expect(item).toHaveCSS("background-color", color);
 
 async function isLight(page: Page) {
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await toHaveBackground(page.locator("body"), LIGHT.page);
   await toHaveBackground(page.locator(".panel").first(), LIGHT.panel);
 }
 
 async function isDark(page: Page) {
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   await toHaveBackground(page.locator("body"), DARK.page);
   await toHaveBackground(page.locator(".panel").first(), DARK.panel);
 }
@@ -29,39 +26,39 @@ test("the app opens in light mode, even when the computer is set to dark", async
   await isLight(page);
 });
 
-test("the toggle works, and the choice is remembered after a reload", async ({ page }) => {
+test("switching works, and the choice is remembered after a reload", async ({ page }) => {
   await page.goto("/");
   await isLight(page);
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   await isDark(page);
   await page.reload();
   await isDark(page);
-  await toggle(page).click();
+  await chooseTheme(page, "Light");
   await isLight(page);
   await page.reload();
   await isLight(page);
 });
 
-test("the toggle is on every page, and dark mode carries across them", async ({ page }) => {
+test("the menu is on every page, and dark mode carries across them", async ({ page }) => {
   await page.goto("/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   for (const name of ["Organizations", "Contacts", "Deals", "Pipeline"]) {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "AR, your menu" })).toBeVisible();
     await toHaveBackground(page.locator("body"), DARK.page);
   }
   for (const address of ["/deals/25", "/nowhere"]) {
     await page.goto(address);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "AR, your menu" })).toBeVisible();
     await toHaveBackground(page.locator("body"), DARK.page);
   }
 });
 
 test("a page opens dark before the app's own code arrives", async ({ page }) => {
   await page.goto("/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/src/main.tsx*", async (route) => {
@@ -80,7 +77,7 @@ test("switching keeps what was typed", async ({ page }) => {
   const search = page.getByRole("searchbox");
   await search.fill("priya");
   const found = await page.locator("tbody tr").count();
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   await isDark(page);
   await expect(search).toHaveValue("priya");
   await expect(page.locator("tbody tr")).toHaveCount(found);
@@ -88,7 +85,7 @@ test("switching keeps what was typed", async ({ page }) => {
 
 test("charts, dialogs, form fields and messages follow the mode", async ({ page }) => {
   await page.goto("/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
 
   const revenue = page.getByRole("region", { name: "Revenue won" });
   await expect(revenue.locator(".recharts-cartesian-axis-tick-value").first()).toHaveCSS("fill", "rgb(157, 178, 186)");
@@ -163,7 +160,7 @@ const faintText = (page: Page) =>
 
 test("all text is easy to read in dark mode", async ({ page }) => {
   await page.goto("/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
 
   async function check(what: string) {
     await expect(page.getByText(/^Loading/)).toHaveCount(0);
@@ -182,4 +179,29 @@ test("all text is easy to read in dark mode", async ({ page }) => {
   await page.getByRole("button", { name: "Save deal" }).click();
   await expect(page.getByLabel("Name")).toHaveAttribute("aria-invalid", "true");
   await check("the deal form with an error");
+  await page.goto("/");
+  await openMenu(page);
+  await check("the user menu");
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox").fill("a");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await check("the search results");
+});
+
+test.describe("signed out", () => {
+  test.use({ storageState: SIGNED_OUT });
+
+  test("the sign-in screen opens in the remembered mode, and its text is easy to read", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    for (const mode of ["light", "dark"]) {
+      await page.evaluate((chosen) => localStorage.setItem("accountable-mode", chosen), mode);
+      await page.reload();
+      await expect(page.getByLabel("Email")).toBeVisible();
+      await toHaveBackground(page.locator("body"), mode === "dark" ? DARK.page : LIGHT.page);
+      const { checked, faint } = await faintText(page);
+      expect(checked, mode).toBeGreaterThan(5);
+      expect(faint, mode).toEqual([]);
+    }
+  });
 });

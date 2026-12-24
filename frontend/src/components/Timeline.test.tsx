@@ -138,3 +138,11 @@ test("a timeline that doesn't load can be tried again", async () => {
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Visited the shop")).toBeVisible();
 });
+
+test("each entry shows who added it, and who changed it if that was someone else", () => {
+  const changed = activity(2, { changed_by: "sam@example.com" });
+  show(<Timeline entries={[activity(1), changed]} of={{ contact_id: 1 }} />);
+  const [second, first] = screen.getAllByRole("listitem");
+  expect(within(first!).getByText("Added by Alex Rivera")).toBeVisible();
+  expect(within(second!).getByText("Added by Alex Rivera, changed by sam@example.com")).toBeVisible();
+});

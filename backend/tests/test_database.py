@@ -1,19 +1,13 @@
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import insert
+from sqlalchemy import delete, insert
 from sqlalchemy.exc import IntegrityError
 
 from app import clock, seed
 from app.db import Database, create_if_missing
-from app.main import create_app
-from app.tables import contacts
-from conftest import BASE_URL
+from app.tables import activities, contacts, deals, organizations
+from conftest import start
 
 KINDS = ("organizations", "contacts", "deals")
-
-
-def start(path):
-    return TestClient(create_app(path), base_url=BASE_URL)
 
 
 def test_new_database_gets_sample_data(tmp_path):
@@ -31,10 +25,12 @@ def test_changes_survive_a_restart(tmp_path):
 
 def test_emptied_database_stays_empty_after_a_restart(tmp_path):
     path = tmp_path / "emptied.db"
-    with start(path) as client:
-        for kind in KINDS:
-            for record in client.get(f"/api/{kind}").json():
-                assert client.delete(f"/api/{kind}/{record['id']}").status_code == 204
+    create_if_missing(path, seed.fill)
+    database = Database(path)
+    with database.write() as connection:
+        for table in (activities, deals, contacts, organizations):
+            connection.execute(delete(table))
+    database.close()
     with start(path) as client:
         assert [client.get(f"/api/{kind}").json() for kind in KINDS] == [[], [], []]
         assert client.get("/api/dashboard").json()["recent_activity"] == []

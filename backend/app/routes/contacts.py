@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app import schemas
-from app.routes.shared import Db, RecordId
+from app.routes.shared import Db, RecordId, SignedIn
 from app.services import deletion, records
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
@@ -14,9 +14,9 @@ def list_all(db: Db):
 
 
 @router.post("", response_model=schemas.Contact, status_code=201)
-def add(db: Db, body: schemas.NewContact):
+def add(db: Db, caller: SignedIn, body: schemas.NewContact):
     with db.write() as connection:
-        return records.open_contact(connection, records.save_contact(connection, body.model_dump()))
+        return records.open_contact(connection, records.save_contact(connection, caller, body.model_dump()))
 
 
 @router.get("/{record_id}", response_model=schemas.Contact)
@@ -26,9 +26,9 @@ def open_one(db: Db, record_id: RecordId):
 
 
 @router.patch("/{record_id}", response_model=schemas.Contact)
-def edit(db: Db, record_id: RecordId, body: schemas.ContactEdit):
+def edit(db: Db, caller: SignedIn, record_id: RecordId, body: schemas.ContactEdit):
     with db.write() as connection:
-        records.save_contact(connection, body.sent(), record_id)
+        records.save_contact(connection, caller, body.sent(), record_id)
         return records.open_contact(connection, record_id)
 
 

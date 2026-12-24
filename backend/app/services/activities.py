@@ -5,15 +5,22 @@ from datetime import datetime
 from sqlalchemy import Connection, delete, select
 
 from app import clock
+from app.caller import Caller
 from app.errors import FieldError
 from app.services import records
+from app.services.people import author_names
 from app.tables import STAGE_CHANGE, activities, contacts, deals
 
 
 def activity_query():
     """Newest first, by when things happened."""
     return (
-        select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
+        select(
+            activities,
+            *author_names(activities),
+            contacts.c.name.label("contact_name"),
+            deals.c.name.label("deal_name"),
+        )
         .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
         .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
@@ -42,7 +49,7 @@ def _check_happened(happened_at: datetime | None) -> None:
         raise FieldError("happened_at", "This can't be in the future. Use a follow-up date for what's next.")
 
 
-def log_activity(connection: Connection, sent: dict) -> int:
+def log_activity(connection: Connection, caller: Caller, sent: dict) -> int:
     contact_id, deal_id = sent.get("contact_id"), sent.get("deal_id")
     if (contact_id is None) == (deal_id is None):
         raise FieldError("contact_id", "Log an activity on one contact or one deal.")
@@ -56,7 +63,7 @@ def log_activity(connection: Connection, sent: dict) -> int:
         values["happened_at"] = clock.now()
     _check_happened(values["happened_at"])
     values["done"] = values.get("done", False) and values.get("follow_up_date") is not None
-    return records.add(connection, activities, values)
+    return records.add(connection, caller, activities, values)
 
 
 def _find_logged(connection: Connection, activity_id: int):
@@ -66,13 +73,13 @@ def _find_logged(connection: Connection, activity_id: int):
     return row
 
 
-def edit_activity(connection: Connection, activity_id: int, sent: dict) -> None:
+def edit_activity(connection: Connection, caller: Caller, activity_id: int, sent: dict) -> None:
     before = _find_logged(connection, activity_id)
     if "happened_at" in sent:
         _check_happened(sent["happened_at"])
     follow_up_date = sent.get("follow_up_date", before.follow_up_date)
     done = sent.get("done", before.done) and follow_up_date is not None
-    records.edit(connection, activities, activity_id, {**sent, "done": done})
+    records.edit(connection, caller, activities, activity_id, {**sent, "done": done})
 
 
 def delete_activity(connection: Connection, activity_id: int) -> None:

@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { toast } from "sonner";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
+import { resetSession, session } from "./session";
+
+vi.mock("../lib/session", () => ({ ...session, useSession: () => session.person }));
+beforeEach(resetSession);
 
 afterEach(() => {
   cleanup();
